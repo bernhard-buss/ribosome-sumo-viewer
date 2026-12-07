@@ -13,6 +13,10 @@
          display: flex; flex-direction: column; }
   header { padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
   header h1 { font-size: 17px; margin: 0; }
+  header .cvhome { align-self: center; display: flex; flex: none; padding-right: 12px; margin-right: -2px; border-right: 1px solid var(--line); }
+  header .cvhome svg { display: block; border-radius: 6px; }
+  header .cvhome:hover svg { box-shadow: 0 0 0 2px var(--accent); }
+  header .cvhome:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
   header .sub { color: var(--muted); font-size: 13px; }
   main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 430px; }
   #stage { position: relative; min-height: 380px; background: #fff; }
@@ -199,6 +203,7 @@
 </head>
 <body>
 <header>
+  <a class="cvhome" href="https://centaeva.com" target="_blank" rel="noopener" title="Centaeva: all tools (new tab)" aria-label="Centaeva: all tools (opens in a new tab)"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f6b88"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M22.4 9.6A9 9 0 1 0 22.4 22.4"/><path d="M19.2 13.2a4.4 4.4 0 1 0 0 5.6"/></g><circle cx="24.2" cy="16" r="2.1" fill="#fff"/></svg></a>
   <h1>Ribosome SUMO Viewer</h1>
   <span class="sub">SUMO2/3 acceptor sites of the ribosomal proteins on structures of the human ribosome, in control, MG132 and heat shock</span>
   <span class="hdr-right">
@@ -643,6 +648,8 @@
             <p>Positions are UniProt sequence positions. They are converted to residues of a structure through the alignment that the PDB entry records for each chain, and every placed site was checked against the published sequence window (the seven residues on either side of the lysine agree with the structure).</p></article>
           <article data-entry="missing"><h3>What is not shown</h3>
             <p>A structure lists the sites of the proteins it contains. The mature 80S lacks the mobile stalks (uL1/RPL10A, uL10/RPLP0, P1, uL11/RPL12, uL16/RPL10) and the paralogues RPL7L1 and RPL26L1; the decoding 80S resolves RPL10A, RPL12 and RPL10, and the pre-60S particles hold RPL7L1. The P-stalk proteins RPLP0 and RPLP1 have no side-chain coordinates in any of the structures, and RPL26L1 is in none. Not listed anywhere: lysines in the ubiquitin moieties of RPS27A and UBA52, which are cleaved off before these proteins enter the ribosome, and sites of non-ribosomal proteins, the factors included.</p></article>
+          <article data-entry="centaeva"><h3>Centaeva</h3>
+            <p>The Centaeva mark at the top left opens <a href="https://centaeva.com" target="_blank" rel="noopener">centaeva.com</a> in a new tab, with the other tools. This viewer is also at <a href="https://sumo.centaeva.com" target="_blank" rel="noopener">sumo.centaeva.com</a>.</p></article>
           <article data-entry="software"><h3>Software</h3>
             <p>Drawn with <a href="https://molstar.org" target="_blank" rel="noopener">Mol*</a> (Sehnal et al., Nucleic Acids Res 2021) from <a href="https://molstar.org/mol-view-spec/" target="_blank" rel="noopener">MolViewSpec</a> scenes. The files <code>data/&lt;PDB code&gt;/scene_*.mvsj</code> also open in the stand-alone Mol* viewer. Structural annotation with gemmi and FreeSASA. This page is one HTML file without a build step; licence MIT.</p></article>
         </section>
@@ -806,7 +813,7 @@ onmessage = e => {
 };
 </script>
 <script>
-const VERSION = "0.13.1";
+const VERSION = "0.13.2";
 const VIEW_LABELS = { "40S_solvent": "40S solvent side", "60S_solvent": "60S solvent side", "mRNA_entry": "mRNA entry side",
                       "mRNA_exit": "mRNA exit side", "top": "top", "bottom": "bottom",
                       "side_40S": "40S side", "side_60S": "60S side", "across_1": "edge-on, first side", "across_2": "edge-on, second side",

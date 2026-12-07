@@ -5,6 +5,10 @@ minor number for new features, the patch number for smaller changes and fixes. T
 say what changed for the person using the viewer. This file is the only place the history is
 written; the Changelog page of the in-page help renders it.
 
+## 0.13.2 — 2026-12-07
+
+- **The Centaeva mark** at the top left leads to centaeva.com, with the other tools, in a new tab. The viewer is also at sumo.centaeva.com.
+
 ## 0.13.1 — 2026-10-17
 The description of a PDB entry is a summary — how many molecules and chains of which kinds, which
 proteins carry catalogue sites, what is unmapped or not human — with the full list of molecules
