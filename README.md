@@ -1,6 +1,7 @@
 # Ribosome SUMO Viewer
 
-**Open the viewer:** https://bernhard-buss.github.io/ribosome-sumo-viewer/
+**Open the viewer:** https://sumo.centaeva.com (the same page is also at
+https://bernhard-buss.github.io/ribosome-sumo-viewer/)
 
 A single-page browser viewer for the SUMO2/3 acceptor sites of the cytosolic
 ribosomal proteins on structures of the human ribosome. Each modified lysine is
