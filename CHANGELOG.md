@@ -5,6 +5,10 @@ minor number for new features, the patch number for smaller changes and fixes. T
 say what changed for the person using the viewer. This file is the only place the history is
 written; the Changelog page of the in-page help renders it.
 
+## 0.15.2 — 2026-12-08
+
+- **Dark-mode contrast and keyboard focus**: brighten deep-indigo window/category swatches (`#332288` → `#8675F0`) in dark mode for readable contrast against dark surfaces, and add visible keyboard focus rings across controls.
+
 ## 0.15.1 — 2026-12-08
 
 - **Security and light-mode polish**: verify Mol* CDN assets with Subresource Integrity, escape all remote protein/PDB fields before rendering, validate AlphaFold model URLs, and prevent a dark flash on reload when light mode is chosen explicitly.
