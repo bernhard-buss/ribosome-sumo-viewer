@@ -18,9 +18,9 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6f7f9" id="themeMeta">
 <script>
-try{var t=localStorage.getItem("rsv_theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(_){}
+try{var t=localStorage.getItem("rsv_theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(_){}
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.12.0/build/viewer/molstar.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.12.0/build/viewer/molstar.css" integrity="sha384-RIontCdJN53gEl2fmiHN+4bscIBvaUaOiCeeGktXqmFqdEBF+COnSdt9O4IKFSvq" crossorigin="anonymous">
 <style>
   :root {
     color-scheme: light;
@@ -772,7 +772,7 @@ try{var t=localStorage.getItem("rsv_theme");if(t!=="light"&&t!=="dark")t=matchMe
   </div>
 </dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/molstar@5.12.0/build/viewer/molstar.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/molstar@5.12.0/build/viewer/molstar.js" integrity="sha384-Mx9hwknXam3/nCj5WsEpyvr6nqiUp8vVLEh0ZG9OXpFepTFhVKTdEOJ4JG0XjMLf" crossorigin="anonymous"></script>
 <script type="text/plain" id="fitworker">
 // Room for SUMO at the lysines of a structure, computed in a worker thread of the browser: a port of the
 // pipeline's python/sumostruct/fit.py. The placement set (the SUMO core, its orientations, the tether
@@ -923,7 +923,7 @@ onmessage = e => {
 };
 </script>
 <script>
-const VERSION = "0.15.0";
+const VERSION = "0.15.1";
 const RSV_THEME_KEY = "rsv_theme";
 const DARK_MQ = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
 const themeNow = () => {
@@ -967,7 +967,15 @@ const REGION_ORDER = ["40S head", "40S body", "60S central protuberance", "60S b
 const REGION_SHORT = { "60S central protuberance": "60S CP" };
 const GROUP_LABEL = { Response: "Response to stress", Position: "Position and context" };
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function safeModelUrl(u) {
+  try {
+    const p = new URL(String(u));
+    if (p.protocol !== "https:") return null;
+    if (p.hostname === "alphafold.ebi.ac.uk" || p.hostname.endsWith(".ebi.ac.uk") || p.hostname === "models.rcsb.org") return p.href;
+  } catch {}
+  return null;
+}
 const fmt = (v, d = 1) => v == null ? "–" : Number(v).toFixed(d);
 const fmtQ = v => v == null ? "–" : v === 0 ? "0" : v < 0.001 ? Number(v).toExponential(1) : Number(v).toFixed(3);
 
@@ -1571,7 +1579,7 @@ function pinLabel(r, site) {
   let html;
   if (r.entry !== sid && meta.sumo && r.entry === meta.sumo.pdb_id) {
     const at = sites.find(x => siteKey(x) === sumoAt);
-    html = `<b>SUMO2 core</b>, residue ${esc(r.comp)} ${r.auth_seq}, placed at ${at ? esc(at.label) : "the selected site"} <span class="dim">· one of the possible placements</span>`;
+    html = `<b>SUMO2 core</b>, residue ${esc(r.comp)} ${esc(r.auth_seq)}, placed at ${at ? esc(at.label) : "the selected site"} <span class="dim">· one of the possible placements</span>`;
   } else if (site) {
     html = `<b>${esc(site.label)}</b>${multi() ? ` <span class="dim">${esc(site.particle)} ribosome</span>` : ""} · ${esc(site.environment)}${site.region ? `, ${esc(site.region)}` : ""}` +
       ` · MG132 log2 FC ${fmt(site.lfc_mg132)} (q ${fmtQ(site.q_mg132)})` + (site.fit != null ? ` · room for SUMO: ${esc(site.room)}, ${pct1(site.fit)}` : "") +
@@ -1580,12 +1588,12 @@ function pinLabel(r, site) {
       `<br><span class="dim">Details below the table.</span>`;
   } else if (free && r.entry === free.entry) {
     const l = free.lysines.find(x => x.position === r.seq), plddt = (free.residues.find(x => x[0] === r.seq) || [])[1];
-    html = `<b>${esc(r.comp)} ${r.auth_seq}</b> of free ${esc(free.gene || free.accession)} <span class="dim">· AlphaFold model, confidence ${plddt ?? "–"}</span>` +
+    html = `<b>${esc(r.comp)} ${esc(r.auth_seq)}</b> of free ${esc(free.gene || free.accession)} <span class="dim">· AlphaFold model, confidence ${esc(plddt ?? "–")}</span>` +
       (l ? (l.fit != null ? `<br>Room for SUMO here: ${esc(l.room)}, ${pct1(l.fit)}` : `<br><span class="dim">Room for SUMO: being computed…</span>`) : `<br><span class="dim">Not a SUMO2/3 site.</span>`);
   } else {
     const who = chain ? (chain.gene || chain.description || chain.protein || "") : "";
     const l = shownEntry && r.comp === "LYS" ? entryLys.get(r.asym + ":" + r.seq) : null;
-    html = `<b>${esc(r.comp)} ${r.auth_seq}</b> of ${esc(who)}${chain && chain.role === "factor" ? " (factor)" : ""}, chain ${esc(r.auth_asym)}` +
+    html = `<b>${esc(r.comp)} ${esc(r.auth_seq)}</b> of ${esc(who)}${chain && chain.role === "factor" ? " (factor)" : ""}, chain ${esc(r.auth_asym)}` +
       (multi() && chain ? ` <span class="dim">· ${esc(chain.particle)} ribosome</span>` : "") + `<br><span class="dim">Not a SUMO2/3 site.</span>` +
       (l ? `<br>Room for SUMO here: ${esc(l.room)}, ${pct1(l.fit)}${l.fit_alone !== l.fit ? ` · ${pct1(l.fit_alone)} on the chain alone` : ""}`
          : shownEntry && r.comp === "LYS" ? `<br><span class="dim">Room for SUMO: ${fitState === "running" ? "being computed…" : "not computed for this lysine"}</span>` : "");
@@ -1741,7 +1749,7 @@ function renderProteinDetail(s) {
       (freePose(s) && meta.sumo ? ` <button class="linkbtn" id="sumobtn">${shown ? "Hide the SUMO" : "Show a SUMO here"}</button>` : "") : "–";
   const rows = [
     ["Protein", `<a href="https://www.uniprot.org/uniprotkb/${esc(p.acc)}" target="_blank" rel="noopener">${esc(p.gene)} (${esc(p.acc)})</a>${p.name ? ", " + esc(p.name) : ""} · ` +
-                `<a href="https://alphafold.ebi.ac.uk/entry/${esc(p.acc)}" target="_blank" rel="noopener">${esc(p.entry)}</a>, AlphaFold DB version ${p.version}, ${p.n_residues} residues`],
+                `<a href="https://alphafold.ebi.ac.uk/entry/${esc(p.acc)}" target="_blank" rel="noopener">${esc(p.entry)}</a>, AlphaFold DB version ${esc(p.version)}, ${Number(p.n_residues) || 0} residues`],
     ["Placement", where + (s.catalogue_protein && s.catalogue_protein !== p.acc ? ` · catalogue entry ${esc(s.catalogue_protein)}` : "") + (s.catalogue_alias ? ` · also listed as ${esc(s.catalogue_alias)}` : "")],
     [`Room for SUMO <a class="hl" href="#help/room/browser" data-help="room/browser" title="Help: room for SUMO computed in your browser">ⓘ</a>`, room],
     ["MG132", `log2 FC ${fmt(s.lfc_mg132)}, q ${fmtQ(s.q_mg132)}${s.sig_mg132 ? "" : " (not significant)"}`],
@@ -1751,7 +1759,7 @@ function renderProteinDetail(s) {
   const pl = placement.get(s.label);
   if (pl) rows.push([`On the ribosome <a class="hl" href="#help/structures/sites" data-help="structures/sites" title="Help: one site in several structures">ⓘ</a>`,
     `<span class="others">` + structures.map(x =>
-      `<a href="?s=${x.id}" data-goto="${x.id}" title="Open ${esc(x.short)} (${x.id}) at this site">${esc(x.short)}</a> ${esc(pl[x.id] ?? "protein absent")}`).join(" · ") + `</span>`]);
+      `<a href="?s=${esc(x.id)}" data-goto="${esc(x.id)}" title="Open ${esc(x.short)} (${esc(x.id)}) at this site">${esc(x.short)}</a> ${esc(pl[x.id] ?? "protein absent")}`).join(" · ") + `</span>`]);
   if (user) {
     const a = user.site.get("A:" + s.label_seq) || {}, b = user.protein.get("A") || {};
     const vals = user.cols.map(c => [c.name, a[c.name] ?? b[c.name]]).filter(([, v]) => v != null);
@@ -1764,9 +1772,9 @@ function renderProteinDetail(s) {
 // for SUMO in the structure and on the chain alone (computed in the browser), the response.
 function renderEntryDetail(s) {
   const e = shownEntry, ch = meta.chains.find(c => c.label_asym === s.label_asym) || {}, seg = s.segment || {};
-  const where = s.placed === "accession" ? `catalogue position ${s.position} is residue ${s.auth_seq ?? s.label_seq} of chain ${esc(s.chain)}, in the same sequence context`
-    : s.placed === "variant" ? `catalogue position ${s.position} is residue ${s.auth_seq ?? s.label_seq} of chain ${esc(s.chain)}; one residue of the sequence context differs (a variant)`
-    : `catalogue position ${s.position}, placed by its sequence context at residue ${s.auth_seq ?? s.label_seq} of chain ${esc(s.chain)}`;
+  const where = s.placed === "accession" ? `catalogue position ${esc(s.position)} is residue ${esc(s.auth_seq ?? s.label_seq)} of chain ${esc(s.chain)}, in the same sequence context`
+    : s.placed === "variant" ? `catalogue position ${esc(s.position)} is residue ${esc(s.auth_seq ?? s.label_seq)} of chain ${esc(s.chain)}; one residue of the sequence context differs (a variant)`
+    : `catalogue position ${esc(s.position)}, placed by its sequence context at residue ${esc(s.auth_seq ?? s.label_seq)} of chain ${esc(s.chain)}`;
   const shown = sumoAt === siteKey(s);
   const what = s.room_taken_by && s.pose_without ? "Show where a SUMO would sit without the other chains" : "Show a SUMO here";
   const room = s.x == null ? `<span class="dim">not modelled in this entry</span>` : fitState === "running" ? `<span class="dim">being computed in your browser…</span>` : fitState === "failed" ? `<span class="dim">could not be computed</span>`
@@ -1783,7 +1791,7 @@ function renderEntryDetail(s) {
   ];
   const pl = placement.get(s.label);
   if (pl) rows.push([`On the ribosome <a class="hl" href="#help/structures/sites" data-help="structures/sites" title="Help: one site in several structures">ⓘ</a>`,
-    `<span class="others">` + structures.map(x => `<a href="?s=${x.id}" data-goto="${x.id}" title="Open ${esc(x.short)} (${x.id}) at this site">${esc(x.short)}</a> ${esc(pl[x.id] ?? "protein absent")}`).join(" · ") + `</span>`]);
+    `<span class="others">` + structures.map(x => `<a href="?s=${esc(x.id)}" data-goto="${esc(x.id)}" title="Open ${esc(x.short)} (${esc(x.id)}) at this site">${esc(x.short)}</a> ${esc(pl[x.id] ?? "protein absent")}`).join(" · ") + `</span>`]);
   if (user) {
     const a = user.site.get(s.label_asym + ":" + s.label_seq) || {}, b = user.protein.get(s.label_asym) || {};
     const vals = user.cols.map(c => [c.name, a[c.name] ?? b[c.name]]).filter(([, v]) => v != null);
@@ -2699,8 +2707,10 @@ async function loadProtein_(query, opts = {}) {
   // 3. the catalogue and its sites of this protein
   if (!catalogue) { busy("Loading the catalogue of sites…"); catalogue = catalogueIndex(await json(`data/${CAT.file}`, "the catalogue of sites")); }
   if (seq !== loadSeq) return;
+  const modelUrl = safeModelUrl(m.bcifUrl);
+  if (!modelUrl) throw new Error(`the AlphaFold DB returned an unexpected model URL for ${gene || acc}`);
   const p = { acc, gene: gene || m.gene || acc, name: name || m.uniprotDescription || "", entry: m.entryId, version: m.latestVersion, seq: m.uniprotSequence, start: m.uniprotStart, end: m.uniprotEnd,
-              url: m.bcifUrl, n_residues: m.uniprotEnd - m.uniprotStart + 1, plddt_mean: m.globalMetricValue, length: length || m.uniprotSequence.length, pdb };
+              url: modelUrl, n_residues: m.uniprotEnd - m.uniprotStart + 1, plddt_mean: m.globalMetricValue, length: length || m.uniprotSequence.length, pdb };
   const placed = placeCatalogue(p), nPlaced = placed.filter(s => !s.unplaced).length;
   // 4. the protein takes the place of the structure
   leaveProtein();
@@ -2722,8 +2732,8 @@ async function loadProtein_(query, opts = {}) {
   $("structure").insertAdjacentHTML("beforeend", `<optgroup data-extra label="Any protein (AlphaFold DB)"><option value="${esc(sid)}">${esc(p.gene)} (${esc(acc)})</option></optgroup>`);
   $("structure").value = sid; $("protq").value = p.gene;
   const afLink = `<a href="https://alphafold.ebi.ac.uk/entry/${esc(acc)}" target="_blank" rel="noopener">${esc(p.entry)}</a>`;
-  $("structinfo").innerHTML = `${esc(p.name || p.gene)}. AlphaFold DB model ${afLink} (version ${p.version}): the protein alone, as predicted; ${p.n_residues} residues, mean confidence ${fmt(p.plddt_mean, 0)}.` +
-    (p.length && p.end < p.length ? ` The model covers residues ${p.start}–${p.end} of ${p.length}.` : "");
+  $("structinfo").innerHTML = `${esc(p.name || p.gene)}. AlphaFold DB model ${afLink} (version ${esc(p.version)}): the protein alone, as predicted; ${Number(p.n_residues) || 0} residues, mean confidence ${fmt(p.plddt_mean, 0)}.` +
+    (p.length && p.end < p.length ? ` The model covers residues ${Number(p.start) || 0}–${Number(p.end) || 0} of ${Number(p.length) || 0}.` : "");
   $("footstruct").innerHTML = `${esc(p.gene)} (${esc(acc)}), AlphaFold DB model ${afLink}`;
   $("protinfo").hidden = false;
   $("protinfo").innerHTML = `<div>${sites.length} site${sites.length === 1 ? "" : "s"} of ${esc(p.gene)} in the catalogue` + (sites.length ? `, ${nPlaced} placed on the model` : "") + "." +
@@ -2733,12 +2743,13 @@ async function loadProtein_(query, opts = {}) {
     `<div id="cpx" class="dim"></div>`;
   fetch(`https://www.ebi.ac.uk/intact/complex-ws/search/${acc}`).then(r => r.ok ? r.json() : null).then(d => {        // curated complexes the protein is part of (composition, mostly without coordinates)
     if (!d || seq !== loadSeq || !$("cpx")) return;
+    const nCpx = Number(d.size) || 0;
     const names = (d.elements || []).map(x => x.complexName || x.complexAC).filter(Boolean).map(x => x.length > 48 ? x.slice(0, 46) + "…" : x);
-    $("cpx").innerHTML = d.size ? `Complex Portal: <a href="https://www.ebi.ac.uk/complexportal/complex/search?query=${esc(acc)}" target="_blank" rel="noopener">${d.size} curated complex${d.size === 1 ? "" : "es"}</a>` + (names.length ? ` · ${names.slice(0, 3).map(esc).join(" · ")}${names.length > 3 ? " · …" : ""}` : "") : "";
+    $("cpx").innerHTML = nCpx ? `Complex Portal: <a href="https://www.ebi.ac.uk/complexportal/complex/search?query=${esc(acc)}" target="_blank" rel="noopener">${nCpx} curated complex${nCpx === 1 ? "" : "es"}</a>` + (names.length ? ` · ${names.slice(0, 3).map(esc).join(" · ")}${names.length > 3 ? " · …" : ""}` : "") : "";
   }).catch(() => {});
   $("partnerswrap").hidden = true; $("views").classList.add("off"); $("views").innerHTML = "";
   $("freebar").hidden = false;
-  $("freebar").innerHTML = `<span><b>${esc(p.gene)}</b> <span class="dim">· ${esc(p.entry)}, AlphaFold DB v${p.version}, mean pLDDT ${fmt(p.plddt_mean, 1)}</span></span>` +
+  $("freebar").innerHTML = `<span><b>${esc(p.gene)}</b> <span class="dim">· ${esc(p.entry)}, AlphaFold DB v${esc(p.version)}, mean pLDDT ${fmt(p.plddt_mean, 1)}</span></span>` +
     `<label><input type="checkbox" id="plddt"${plddtOn ? " checked" : ""}> colour by confidence</label><button class="linkbtn" id="backbtn">Back to the ribosome</button>` +
     `<a class="hl" href="#help/structures/protein" data-help="structures/protein" title="Help: any protein from the AlphaFold DB">ⓘ</a>`;
   fillFilterMenus(); fillHelpNumbers(); renderStats();
@@ -2911,15 +2922,15 @@ async function loadEntry_(id, opts = {}) {
   const seenEnt = new Set(), members = chains.filter(c => !seenEnt.has(c.entity) && seenEnt.add(c.entity)).map(c => {
     const copies = chains.filter(x => x.entity === c.entity).map(x => x.chain);
     const note = c.kind !== "protein" ? "" : !c.protein ? "no UniProt mapping" : c.organism && !/^Homo sapiens/.test(c.organism) ? c.organism : "";
-    return `${esc(c.gene || c.description || "chain")} (${copies.join(", ")})${note ? ` <span class="dim">${esc(note)}</span>` : ""}`; }).join(", ");
+    return `${esc(c.gene || c.description || "chain")} (${copies.map(esc).join(", ")})${note ? ` <span class="dim">${esc(note)}</span>` : ""}`; }).join(", ");
   const pdbLink = `<a href="https://www.rcsb.org/structure/${esc(id)}" target="_blank" rel="noopener">PDB ${esc(id)}</a>`;
   const nEnt = seenEnt.size, kinds = [["protein", "protein"], ["rna", "RNA"], ["dna", "DNA"]].map(([k, w]) => { const n = new Set(chains.filter(c => c.kind === k).map(c => c.entity)).size; return n ? `${n} ${w}${n > 1 && k === "protein" ? "s" : ""}` : ""; }).filter(Boolean);
   const siteGenes = [...placed.reduce((m, x) => m.set(x.gene, (m.get(x.gene) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]).map(([g]) => g);
   const foreign = chains.filter(c => c.kind === "protein" && c.organism && !/^Homo sapiens/.test(c.organism)).length, unmapped = chains.filter(c => c.kind === "protein" && !c.protein).length;
   const summary = `${nEnt} molecule${nEnt === 1 ? "" : "s"} in ${chains.length} chain${chains.length === 1 ? "" : "s"} (${kinds.join(", ")})` +
-    (siteGenes.length ? `; catalogue sites on ${siteGenes.length === 1 ? siteGenes[0] : siteGenes.length + " proteins: " + siteGenes.slice(0, 8).join(", ") + (siteGenes.length > 8 ? ` and ${siteGenes.length - 8} more` : "")}` : "; no catalogue site on its proteins") +
+    (siteGenes.length ? `; catalogue sites on ${siteGenes.length === 1 ? esc(siteGenes[0]) : siteGenes.length + " proteins: " + siteGenes.slice(0, 8).map(esc).join(", ") + (siteGenes.length > 8 ? ` and ${siteGenes.length - 8} more` : "")}` : "; no catalogue site on its proteins") +
     (unmapped ? `; ${unmapped} chain${unmapped === 1 ? "" : "s"} without UniProt mapping` : "") + (foreign ? `; ${foreign} chain${foreign === 1 ? "" : "s"} not human` : "") + ".";
-  $("structinfo").innerHTML = `${esc(e.title)}. ${pdbLink}, ${esc(e.method)}${resTxt}. ${summary}` +
+  $("structinfo").innerHTML = `${esc(e.title)}. ${pdbLink}, ${esc(e.method)}${esc(resTxt)}. ${summary}` +
     (nEnt > 1 ? ` <details class="imore"><summary>All molecules</summary>${members}.</details>` : "");
   $("footstruct").innerHTML = `${esc(e.title)} (${pdbLink}), fetched from the PDB by your browser`;
   const withSites = new Set(sites.map(s => s.protein)).size, mapped = chains.filter(c => c.protein).length;
@@ -2929,7 +2940,7 @@ async function loadEntry_(id, opts = {}) {
     (!sites.length && mapped && !human ? ` <span class="dim">The catalogue covers human proteins; this entry's are not human.</span>` : "") + `</div>`;
   $("partnerswrap").hidden = true; $("views").classList.add("off"); $("views").innerHTML = "";
   $("freebar").hidden = false;
-  $("freebar").innerHTML = `<span><b>PDB ${esc(id)}</b> <span class="dim">· ${esc(e.method)}${resTxt} · ${chains.length} chain${chains.length === 1 ? "" : "s"}</span></span>` +
+  $("freebar").innerHTML = `<span><b>PDB ${esc(id)}</b> <span class="dim">· ${esc(e.method)}${esc(resTxt)} · ${chains.length} chain${chains.length === 1 ? "" : "s"}</span></span>` +
     `<button class="linkbtn" id="backbtn">Back to the ribosome</button><a class="hl" href="#help/structures/entry" data-help="structures/entry" title="Help: any entry of the PDB">ⓘ</a>`;
   fillFilterMenus(); fillHelpNumbers(); renderStats();
   if (st) {

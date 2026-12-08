@@ -5,6 +5,10 @@ minor number for new features, the patch number for smaller changes and fixes. T
 say what changed for the person using the viewer. This file is the only place the history is
 written; the Changelog page of the in-page help renders it.
 
+## 0.15.1 — 2026-12-08
+
+- **Security and light-mode polish**: verify Mol* CDN assets with Subresource Integrity, escape all remote protein/PDB fields before rendering, validate AlphaFold model URLs, and prevent a dark flash on reload when light mode is chosen explicitly.
+
 ## 0.15.0 — 2026-12-08
 
 - **Light/dark mode and unified header buttons**: toggle dark mode from the header (synced across Centaeva tools when signed in, or following the system preference by default), updating both the interface and the 3D scene background, alongside round `32 × 32` theme and help (`?`) buttons and the version chip placed beside the title.
