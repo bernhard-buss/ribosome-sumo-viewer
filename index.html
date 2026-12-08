@@ -91,6 +91,20 @@
   .verchip { font-size: 12px; color: var(--muted); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
   .verchip:hover { border-color: #9aa3af; color: var(--ink); }
   #vernew { margin-left: 6px; background: var(--accent); color: #fff; border-radius: 999px; padding: 0 6px; font-size: 10.5px; }
+  .cva-slot { display: inline-flex; align-items: center; position: relative; }
+  .starbtn { border: 0; background: none; padding: 0 4px 0 0; font-size: 14px; line-height: 1; cursor: pointer; color: var(--muted); }
+  .starbtn.on { color: #b8860b; }
+  dialog#viewsdlg { width: min(500px, 94vw); max-height: min(620px, 86vh); border: 1px solid var(--line); border-radius: 10px; padding: 0; background: var(--panel); color: var(--ink); }
+  dialog#viewsdlg::backdrop { background: rgba(15, 23, 42, .35); }
+  .vwrap { display: flex; flex-direction: column; max-height: min(620px, 86vh); }
+  .vbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .vbody { padding: 14px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+  .vform { display: flex; gap: 8px; }
+  .vform input { flex: 1; min-width: 0; font: inherit; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .vrow { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .vrow .vmeta { flex: 1; min-width: 0; }
+  .vrow .vname { font-weight: 600; word-break: break-word; }
+  .vrow .vdate { font-size: 12px; color: var(--muted); }
   #vernew[hidden] { display: none; }
   #helpbtn, #hclose, #statsbtn, #sclose, #linkbtn { font: inherit; font-size: 13px; padding: 4px 12px; border: 1px solid var(--line); background: #fff; border-radius: 5px; cursor: pointer; color: var(--ink); }
   #helpbtn:hover, #hclose:hover, #statsbtn:hover, #sclose:hover, #linkbtn:hover { border-color: #9aa3af; }
@@ -220,8 +234,11 @@
   <span class="hdr-right">
     <a class="verchip" href="#help/changelog" data-help="changelog" title="Version — open the changelog"><span id="ver"></span><span id="vernew" hidden>new</span></a>
     <span><button id="linkbtn" title="Copy a link that reproduces what is shown: structure, colouring, filters, selected site and the view">Copy link</button><a class="hl" href="#help/start/share" data-help="start/share" title="Help: sharing a view">ⓘ</a></span>
+    <button type="button" id="viewsbtn" title="Save or load filter and structure views">Views</button>
+    <a class="hl" href="#help/start/account" data-help="start/account" title="Help: starred sites, saved views and Centaeva account">ⓘ</a>
     <button id="statsbtn" title="Statistics on the sites">Statistics</button>
     <button id="helpbtn" data-help="" title="Help (press ?)">Help</button>
+    <span id="cva-account" class="cva-slot"></span>
   </span>
 </header>
 <main>
@@ -357,6 +374,9 @@
             <p>Not in the link: a table of your own, and the colouring of proteins by it. The table is a file on your computer and is never part of an address; send the file along and load it on the other side. Changes made in Mol*'s own panels are not in the link either.</p></article>
           <article data-entry="keys"><h3>Keyboard</h3>
             <p><kbd>?</kbd> opens this help, <kbd>Esc</kbd> closes it. Every <span class="hl">ⓘ</span> on the page opens the help at the entry for the control next to it. The address of an open entry (for example <code>#help/env/classes</code>) can be copied and shared, like the rest of the address: see <a data-help="start/share" href="#help/start/share">Sharing a view</a>.</p></article>
+          <article data-entry="account"><h3>Starred sites, saved views and Centaeva account</h3>
+            <p>Click <b>☆</b> on any site row or detail card to star it, and filter the table with <b>starred sites (★)</b>. Use <b>Views</b> in the header to save or restore named structure, filter and camera views (the link parameters only, up to 30 views).</p>
+            <p>On <code>sumo.centaeva.com</code>, signing in with a Centaeva account (the button top right) is optional: everything works in your browser without one. When signed in, your starred sites, saved views and last help topic sync across devices through Cloudflare D1 in the EU. Tables you load with <i>Load a table…</i> remain in browser memory only and are never uploaded.</p></article>
         </section>
 
         <section data-topic="structures" data-title="Structures" hidden>
@@ -626,7 +646,7 @@
 
         <section data-topic="data" data-title="Your data" hidden>
           <article data-entry="privacy"><h3>Where your file goes</h3>
-            <p>Nowhere. <i>Load a table…</i> hands the file to this page, which reads it inside your browser. It is not sent to a server, not written to the browser's storage, and it is gone when the page is reloaded or closed. The page itself only downloads its own files and the structure from the PDB.</p></article>
+            <p>Nowhere. <i>Load a table…</i> hands the file to this page, which reads it inside your browser. It is not sent to a server, not written to the browser's storage, and it is gone when the page is reloaded or closed (even if you optionally sign in with a Centaeva account to sync starred sites and saved views in EU D1). The page itself only downloads its own files and the structure from the PDB.</p></article>
           <article data-entry="format"><h3>File format</h3>
             <p>A text table with one header row: CSV, TSV or semicolon-separated; the separator is detected. Decimal points or decimal commas. Drag the file onto the <i>Your data</i> box or use the button. <a href="#" id="example2">Download an example</a>.</p>
             <table class="htable"><tr><th>Column</th><th>Header (any one of)</th><th>Content</th></tr>
@@ -669,6 +689,16 @@
           <div id="changelog"><p class="dim">Loading CHANGELOG.md…</p></div>
         </section>
       </div>
+    </div>
+  </div>
+</dialog>
+<dialog id="viewsdlg" aria-labelledby="viewstitle">
+  <div class="vwrap">
+    <div class="vbar"><strong id="viewstitle">Saved views</strong><button type="button" id="viewsClose" aria-label="Close saved views">Close</button></div>
+    <div class="vbody">
+      <form class="vform" id="viewsForm"><input id="viewName" type="text" maxlength="60" placeholder="Name this view…" aria-label="View name" required><button type="submit">Save current</button></form>
+      <div class="dim" id="viewErr" hidden></div>
+      <div id="viewList"></div>
     </div>
   </div>
 </dialog>
@@ -824,7 +854,7 @@ onmessage = e => {
 };
 </script>
 <script>
-const VERSION = "0.13.2";
+const VERSION = "0.14.0";
 const VIEW_LABELS = { "40S_solvent": "40S solvent side", "60S_solvent": "60S solvent side", "mRNA_entry": "mRNA entry side",
                       "mRNA_exit": "mRNA exit side", "top": "top", "bottom": "bottom",
                       "side_40S": "40S side", "side_60S": "60S side", "across_1": "edge-on, first side", "across_2": "edge-on, second side",
@@ -1496,7 +1526,7 @@ async function initInteraction() {
 function visibleSites() {
   const q = $("q").value.trim().toUpperCase(), reg = $("fregion").value, env = $("fenv").value, sig = $("fsig").value, more = $("fmore").value;
   const sigOk = s => !sig || (sig === "mg132" ? s.sig_mg132 : sig === "hs" ? s.sig_hs : sig === "either" ? (s.sig_mg132 || s.sig_hs) : (s.sig_mg132 && s.sig_hs));
-  const extra = s => !more ? true : more === "hotspot" ? s.hotspot != null : more.startsWith("hotspot:") ? s.hotspot === more.slice(8)
+  const extra = s => !more ? true : more === "starred" ? STARS.has(starKey(s)) : more === "hotspot" ? s.hotspot != null : more.startsWith("hotspot:") ? s.hotspot === more.slice(8)
                    : more === "hotspot_hs" ? s.hotspot_hs != null : more.startsWith("hotspot_hs:") ? s.hotspot_hs === more.slice(11)
                    : more === "interface" ? s.interface === true : more === "comod" ? s.other_mods != null
                    : more.startsWith("comod:") ? (s.other_mods || "").split(", ").includes(more.slice(6))
@@ -1537,7 +1567,7 @@ function renderTable() {
   tr0.firstChild.textContent = em ? "Chain " : "Region ";
   $("rows").innerHTML = rows.map(s => `<tr data-i="${s.i}" class="${s.x == null ? "off" : ""}${selected === s.i ? " sel" : ""}"
       ${s.x == null ? (pm ? 'title="Not placed on the model: its sequence context was not found"' : 'title="Not modelled in this structure"') : ""}>
-      <td>${esc(s.gene)} K${s.position}${multi() ? `<span class="ptag">${esc(s.particle)}</span>` : em ? `<span class="ptag">${esc(s.chain)}</span>` : ""}</td><td title="${esc(s.region)}">${esc(REGION_SHORT[s.region] || s.region)}</td>
+      <td>${starBtn(s)}${esc(s.gene)} K${s.position}${multi() ? `<span class="ptag">${esc(s.particle)}</span>` : em ? `<span class="ptag">${esc(s.chain)}</span>` : ""}</td><td title="${esc(s.region)}">${esc(REGION_SHORT[s.region] || s.region)}</td>
       <td>${mid(s)}</td>
       <td class="num">${fmt(s.lfc_mg132)}</td><td class="num">${fmtQ(s.q_mg132)}</td><td class="num">${fmt(s.z_mg132, 2)}</td><td class="num">${fmt(s.z_hs, 2)}</td>
       ${uc ? `<td class="num">${esc(userValue(s, uc) ?? "–")}</td>` : ""}</tr>`).join("");
@@ -1590,7 +1620,7 @@ function renderDetail(s) {
     const vals = user.cols.map(c => [c.name, a[c.name] ?? b[c.name]]).filter(([, v]) => v != null);
     if (vals.length) rows.push(["Your data", vals.map(([k, v]) => `${esc(k)} ${esc(v)}`).join(" · ")]);
   }
-  $("detail").innerHTML = `<div class="name">${esc(s.gene)} K${s.position}${multi() ? ` <span class="ptag">${esc(s.particle)} ribosome</span>` : ""} <a class="hl" href="#help/table/details" data-help="table/details" title="Help: the site details">ⓘ</a></div><dl>` + rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("") + `</dl>`;
+  $("detail").innerHTML = `<div class="name">${starBtn(s)}${esc(s.gene)} K${s.position}${multi() ? ` <span class="ptag">${esc(s.particle)} ribosome</span>` : ""} <a class="hl" href="#help/table/details" data-help="table/details" title="Help: the site details">ⓘ</a></div><dl>` + rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("") + `</dl>`;
 }
 
 // The detail card of a site of a protein from the AlphaFold DB: the model, how the site was placed on it,
@@ -1623,7 +1653,7 @@ function renderProteinDetail(s) {
     const vals = user.cols.map(c => [c.name, a[c.name] ?? b[c.name]]).filter(([, v]) => v != null);
     if (vals.length) rows.push(["Your data", vals.map(([k, v]) => `${esc(k)} ${esc(v)}`).join(" · ")]);
   }
-  $("detail").innerHTML = `<div class="name">${esc(s.gene)} K${s.position} <a class="hl" href="#help/structures/protein" data-help="structures/protein" title="Help: any protein from the AlphaFold DB">ⓘ</a></div><dl>` + rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("") + `</dl>`;
+  $("detail").innerHTML = `<div class="name">${starBtn(s)}${esc(s.gene)} K${s.position} <a class="hl" href="#help/structures/protein" data-help="structures/protein" title="Help: any protein from the AlphaFold DB">ⓘ</a></div><dl>` + rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("") + `</dl>`;
 }
 
 // The detail card of a site of a PDB entry: the chain and its mapping, how the site was placed, the room
@@ -1655,7 +1685,7 @@ function renderEntryDetail(s) {
     const vals = user.cols.map(c => [c.name, a[c.name] ?? b[c.name]]).filter(([, v]) => v != null);
     if (vals.length) rows.push(["Your data", vals.map(([k, v]) => `${esc(k)} ${esc(v)}`).join(" · ")]);
   }
-  $("detail").innerHTML = `<div class="name">${esc(s.gene)} K${s.position} <span class="ptag">chain ${esc(s.chain)}</span> <a class="hl" href="#help/structures/entry" data-help="structures/entry" title="Help: any entry of the PDB">ⓘ</a></div><dl>` + rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("") + `</dl>`;
+  $("detail").innerHTML = `<div class="name">${starBtn(s)}${esc(s.gene)} K${s.position} <span class="ptag">chain ${esc(s.chain)}</span> <a class="hl" href="#help/structures/entry" data-help="structures/entry" title="Help: any entry of the PDB">ⓘ</a></div><dl>` + rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("") + `</dl>`;
 }
 
 // When a SUMO fits: the class of the site and one chip per stage of the ribosome's life, coloured by
@@ -1731,14 +1761,14 @@ function fillFilterMenus() {
     const regs = [...new Set(sites.map(s => s.region))];
     $("fregion").innerHTML = `<option value="">whole structure</option>` + regs.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("");
     $("fenv").hidden = true; $("fenv").value = "";
-    $("fmore").innerHTML = `<option value="">any site</option>` +
+    $("fmore").innerHTML = `<option value="">any site</option>` + starsOpt() +
       (sites.some(s => s.room) ? `<option value="room:room">room for SUMO</option><option value="room:tight">· tight</option><option value="room:none">· no room</option>` : "") +
       (sites.some(s => s.room_taken_by) ? `<option value="taken">room taken by the other chains</option>` : "");
     keep("fregion"); keep("fmore"); return;
   }
   if (shownProtein) {                                  // a protein from the AlphaFold DB: no regions or environments, the room on the model instead
     $("fregion").innerHTML = `<option value="">whole protein</option>`; $("fenv").hidden = true; $("fenv").value = "";
-    $("fmore").innerHTML = `<option value="">any site</option>` +
+    $("fmore").innerHTML = `<option value="">any site</option>` + starsOpt() +
       (sites.some(s => s.room_free) ? `<option value="room:room">room for SUMO</option><option value="room:tight">· tight</option><option value="room:none">· no room</option>` : "") +
       (sites.some(s => s.unplaced) ? `<option value="placed">placed on the model</option>` : "");
     keep("fregion"); keep("fmore"); return;
@@ -1753,7 +1783,7 @@ function fillFilterMenus() {
   const hotHs = (refStats.hotspots_hs || []).filter(h => sites.some(s => s.hotspot_hs === h.hotspot));
   const near = [...new Set(sites.map(s => s.near_partner).filter(Boolean))].sort();
   const notRef = !entry.reference;
-  $("fmore").innerHTML = `<option value="">any site</option>` +
+  $("fmore").innerHTML = `<option value="">any site</option>` + starsOpt() +
     (hot.length ? `<option value="hotspot">in a hotspot (MG132)</option>` + hot.map(h => `<option value="hotspot:${h.hotspot}">· ${h.hotspot} ${esc(h.name)}</option>`).join("") : "") +
     (hotHs.length ? `<option value="hotspot_hs">in a hotspot (heat shock)</option>` + hotHs.map(h => `<option value="hotspot_hs:${h.hotspot}">· ${h.hotspot} ${esc(h.name)}</option>`).join("") : "") +
     (sites.some(s => s.interface === true) ? `<option value="interface">at the subunit interface</option>` : "") +
@@ -2029,8 +2059,85 @@ function initStats() {
 // ---- help: topics, entries, context links, search, changelog -----------------
 // A help target is "topic" or "topic/entry"; every ⓘ on the page carries one in data-help,
 // and the same string after "#help/" in the address opens that entry directly.
-const help = $("help"), HELP_TOPIC_KEY = "rsv_help_topic", SEEN_KEY = "rsv_seen_version";
-const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const help = $("help"), HELP_TOPIC_KEY = "rsv_help_topic", SEEN_KEY = "rsv_seen_version", STARS_KEY = "rsv_stars", VIEWS_KEY = "rsv_views";
+let rsvSyncLock = false;
+const RSV_SYNC_KEYS = new Set([STARS_KEY, VIEWS_KEY, HELP_TOPIC_KEY, SEEN_KEY]);
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} if (!rsvSyncLock && RSV_SYNC_KEYS.has(k) && window.CentaevaAccount) window.CentaevaAccount.save(); },
+  remove: k => { try { localStorage.removeItem(k); } catch (e) {} if (!rsvSyncLock && RSV_SYNC_KEYS.has(k) && window.CentaevaAccount) window.CentaevaAccount.save(); },
+};
+const starKey = s => String(siteKey(s)).slice(0, 40);
+const cleanStars = a => [...new Set((Array.isArray(a) ? a : []).filter(x => typeof x === "string" && x && x.length <= 40))].slice(0, 1000);
+let STARS = new Set();
+function loadStars() { try { STARS = new Set(cleanStars(JSON.parse(store.get(STARS_KEY) || "[]"))); } catch { STARS = new Set(); } return STARS; }
+loadStars();
+const starBtn = s => {
+  const k = starKey(s), on = STARS.has(k);
+  return `<button type="button" class="starbtn${on ? " on" : ""}" data-star="${esc(k)}" aria-pressed="${on}" title="${on ? "Remove star" : "Star this site"}">${on ? "★" : "☆"}</button>`;
+};
+const starsOpt = () => `<option value="starred">starred sites (★${STARS.size ? " " + STARS.size : ""})</option>`;
+function toggleStar(k, on) {
+  k = String(k || "").slice(0, 40);
+  if (!k) return;
+  const want = on === undefined ? !STARS.has(k) : !!on;
+  if (want) STARS.add(k); else STARS.delete(k);
+  store.set(STARS_KEY, JSON.stringify([...STARS]));
+  if (sites) {
+    renderTable();
+    if (selected != null && sites[selected]) renderDetail(sites[selected]);
+  }
+}
+const cleanViews = arr => {
+  const out = [], seen = new Set();
+  for (const x of Array.isArray(arr) ? arr : []) {
+    if (!x || typeof x !== "object") continue;
+    const name = typeof x.name === "string" ? x.name.trim().slice(0, 60) : "";
+    const query = typeof x.query === "string" ? x.query.slice(0, 3000) : null;
+    if (!name || query === null || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    out.push({ name, savedAt: typeof x.savedAt === "string" ? x.savedAt.slice(0, 32) : "", query });
+    if (out.length >= 30) break;
+  }
+  return out;
+};
+function loadViews() { try { return cleanViews(JSON.parse(store.get(VIEWS_KEY) || "[]")); } catch { return []; } }
+function saveView(name) {
+  const clean = String(name || "").trim().slice(0, 60);
+  if (!clean) return null;
+  const item = { name: clean, savedAt: new Date().toISOString().slice(0, 10), query: stateQuery().replace(/^\?/, "") };
+  const next = cleanViews([item, ...loadViews().filter(v => v.name.toLowerCase() !== clean.toLowerCase())]);
+  store.set(VIEWS_KEY, JSON.stringify(next));
+  renderViewsDlg();
+  return item;
+}
+async function loadView(name) {
+  const v = loadViews().find(x => x.name.toLowerCase() === String(name || "").trim().toLowerCase());
+  if (!v) return false;
+  const st = readUrlState(v.query ? "?" + v.query : "");
+  if (st.p && CAT && SAMPLER_FILE) await loadProtein(st.p, { state: st });
+  else if (st.e && CAT && SAMPLER_FILE) await loadEntry(st.e, { state: st });
+  else await loadStructure(st.s || refId(), { state: st });
+  return true;
+}
+function deleteView(name) {
+  const next = loadViews().filter(x => x.name.toLowerCase() !== String(name || "").trim().toLowerCase());
+  store.set(VIEWS_KEY, JSON.stringify(next));
+  renderViewsDlg();
+}
+function renderViewsDlg() {
+  const box = $("viewList"); if (!box) return;
+  const items = loadViews();
+  box.innerHTML = items.length ? items.map(v => `<div class="vrow"><div class="vmeta"><div class="vname">${esc(v.name)}</div><div class="vdate">${esc(v.savedAt || "")}</div></div>` +
+    `<button type="button" data-vload="${esc(v.name)}">Load</button><button type="button" data-vdel="${esc(v.name)}">Delete</button></div>`).join("")
+    : '<div class="dim">No saved views yet.</div>';
+}
+function openViewsDlg() {
+  const dlg = $("viewsdlg"); if (!dlg) return;
+  renderViewsDlg();
+  if (!dlg.open) dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+  $("viewName")?.focus();
+}
 const topics = () => [...help.querySelectorAll("section[data-topic]")];
 const entryId = (t, e) => `h-${t}-${e}`;
 function helpNav(active) {
@@ -2158,8 +2265,8 @@ function initHelp() {
 // your own is not part of it: it never leaves your computer.
 const SORT_KEYS = ["label", "region", "environment", "lfc_mg132", "q_mg132", "z_mg132", "z_hs"];
 let urlReady = false, lastCam = null, syncTimer = null, camBusy = false;   // camBusy: a structure is loading, the camera is not its own yet
-function readUrlState() {
-  const p = new URLSearchParams(location.search), cam = (p.get("cam") || "").split(",").map(Number);
+function readUrlState(search = location.search) {
+  const p = new URLSearchParams(search), cam = (p.get("cam") || "").split(",").map(Number);
   const st = {}; for (const k of ["s", "p", "e", "colour", "partners", "q", "region", "env", "filter", "sig", "sort", "site", "ribosome", "sumo", "view", "free", "plddt", "focus", "hide", "sumos"]) st[k] = p.get(k);
   st.cam = cam.length === 9 && cam.every(Number.isFinite) ? cam : null;
   return st;
@@ -2760,6 +2867,83 @@ async function loadEntry_(id, opts = {}) {
 let DETAIL_HINT;
 async function main() {
   $("ver").textContent = "v" + VERSION;
+  $("viewsbtn")?.addEventListener("click", openViewsDlg);
+  $("viewsClose")?.addEventListener("click", () => $("viewsdlg")?.close());
+  $("viewsdlg")?.addEventListener("click", e => { if (e.target === $("viewsdlg")) $("viewsdlg").close(); });
+  $("viewsForm")?.addEventListener("submit", e => {
+    e.preventDefault();
+    const item = saveView($("viewName")?.value);
+    if (!item) { $("viewErr").textContent = "Enter a view name."; $("viewErr").hidden = false; return; }
+    $("viewErr").hidden = true; $("viewName").value = "";
+  });
+  $("viewList")?.addEventListener("click", e => {
+    const ld = e.target.closest("[data-vload]");
+    if (ld) { $("viewsdlg")?.close(); loadView(ld.dataset.vload); return; }
+    const dl = e.target.closest("[data-vdel]");
+    if (dl) deleteView(dl.dataset.vdel);
+  });
+  (function initCentaevaAccount() {
+    const host = typeof location !== "undefined" ? String(location.hostname || "") : "";
+    const origin = window.__centaevaAccountOrigin || (host === "centaeva.com" || host.endsWith(".centaeva.com") ? "https://centaeva.com" : "");
+    if (!origin) return;
+    window.CENTAEVA_APP = {
+      app: "sumo",
+      mount: "#cva-account",
+      compact: true,
+      hasTheme: false,
+      getPrefs: () => ({
+        stars: [...STARS],
+        views: loadViews(),
+        help_topic: store.get(HELP_TOPIC_KEY) || null,
+        seen_version: store.get(SEEN_KEY) || null,
+      }),
+      mergePrefs: (loc, rem) => ({
+        stars: cleanStars([...(Array.isArray(loc?.stars) ? loc.stars : []), ...(Array.isArray(rem?.stars) ? rem.stars : [])]),
+        views: cleanViews([...(Array.isArray(rem?.views) ? rem.views : []), ...(Array.isArray(loc?.views) ? loc.views : [])]),
+        help_topic: rem?.help_topic ?? loc?.help_topic ?? null,
+        seen_version: rem?.seen_version ?? loc?.seen_version ?? null,
+      }),
+      applyPrefs: p => {
+        if (!p || typeof p !== "object") return;
+        rsvSyncLock = true;
+        try {
+          if (Array.isArray(p.stars)) store.set(STARS_KEY, JSON.stringify(cleanStars(p.stars)));
+          if (Array.isArray(p.views)) store.set(VIEWS_KEY, JSON.stringify(cleanViews(p.views)));
+          if (p.help_topic) store.set(HELP_TOPIC_KEY, p.help_topic);
+          if (p.seen_version) store.set(SEEN_KEY, p.seen_version);
+          loadStars();
+          if (sites) {
+            fillFilterMenus();
+            renderTable();
+            if (selected != null && sites[selected]) renderDetail(sites[selected]);
+          }
+          renderViewsDlg();
+        } finally { rsvSyncLock = false; }
+      },
+      resetPrefs: () => {
+        rsvSyncLock = true;
+        try {
+          for (const k of RSV_SYNC_KEYS) store.remove(k);
+          loadStars();
+          if (sites) {
+            fillFilterMenus();
+            renderTable();
+            if (selected != null && sites[selected]) renderDetail(sites[selected]);
+          }
+          renderViewsDlg();
+        } finally { rsvSyncLock = false; }
+      },
+      extraMenuItems: () => [
+        { label: `Starred sites (${STARS.size})`, disabled: !STARS.size, run: () => { if ($("fmore")) { $("fmore").value = "starred"; renderTable(); } } },
+        { label: `Saved views (${loadViews().length})`, run: openViewsDlg },
+      ],
+    };
+    if (document.head && document.head.append) {
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = `${origin}/account.css`;
+      const s = document.createElement("script"); s.src = `${origin}/account.js`; s.defer = true;
+      document.head.append(l, s);
+    }
+  })();
   USER_HINT = $("userinfo").innerHTML; DETAIL_HINT = $("detail").innerHTML;
   const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); });
   const [index, rows] = await Promise.all([json("data/structures.json"), json("data/placement.json")]);
@@ -2783,7 +2967,8 @@ async function main() {
                    toggleSumo, get sumoAt() { return sumoAt; }, stateQuery, syncUrl, zoomTo, onStructureClick, get lastClick() { return lastClick; },
                    showFree, get freeOf() { return freeOf; }, siteColour, setFocus, updatePeek, get focusOn() { return focusOn; },
                    loadProtein, get shownProtein() { return shownProtein; }, get freeData() { return freeData; }, get fitState() { return fitState; },
-                   loadEntry, get shownEntry() { return shownEntry; }, get entryLys() { return entryLys; } };
+                   loadEntry, get shownEntry() { return shownEntry; }, get entryLys() { return entryLys; },
+                   stars: () => [...STARS], toggleStar, views: loadViews, saveView, loadView, deleteView };
   initHelp();
   initStats();
   await initInteraction();
@@ -2827,8 +3012,8 @@ async function main() {
     const th = e.target.closest("th"); if (!th) return;
     sort = { k: th.dataset.k, dir: sort.k === th.dataset.k ? -sort.dir : (th.classList.contains("num") ? -1 : 1) }; renderTable();
   });
-  $("rows").addEventListener("click", e => { const tr = e.target.closest("tr"); if (tr) select(+tr.dataset.i); });
-  $("detail").addEventListener("click", e => { if (e.target.id === "sumobtn") toggleSumo(); if (e.target.id === "freebtn") showFree(freeOf === sites[selected].protein ? null : sites[selected].protein); });
+  $("rows").addEventListener("click", e => { const sb = e.target.closest(".starbtn"); if (sb) { e.stopPropagation(); toggleStar(sb.dataset.star); return; } const tr = e.target.closest("tr"); if (tr) select(+tr.dataset.i); });
+  $("detail").addEventListener("click", e => { const sb = e.target.closest(".starbtn"); if (sb) { toggleStar(sb.dataset.star); return; } if (e.target.id === "sumobtn") toggleSumo(); if (e.target.id === "freebtn") showFree(freeOf === sites[selected].protein ? null : sites[selected].protein); });
   $("freebar").addEventListener("click", e => { if (e.target.id === "backbtn") { if (browserFit()) loadStructure(lastSid || refId(), { site: selected != null ? sites[selected] : null }); else showFree(null); } });
   $("freebar").addEventListener("change", e => { if (e.target.id === "plddt") { plddtOn = e.target.checked; syncUrl(); applyScene(true); } });
 

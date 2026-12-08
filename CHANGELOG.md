@@ -5,6 +5,10 @@ minor number for new features, the patch number for smaller changes and fixes. T
 say what changed for the person using the viewer. This file is the only place the history is
 written; the Changelog page of the in-page help renders it.
 
+## 0.14.0 — 2026-12-08
+
+- **Starred sites, saved views and optional Centaeva account sync**: star sites (`☆`/`★`) and filter the table to **starred sites**, save named **Views** (structure, filters, colouring and camera), and optionally sign in on `sumo.centaeva.com` to sync starred sites and saved views across devices via `centaeva.com` while uploaded tables stay strictly in browser memory.
+
 ## 0.13.2 — 2026-12-07
 
 - **The Centaeva mark** at the top left leads to centaeva.com, with the other tools, in a new tab. The viewer is also at sumo.centaeva.com.
