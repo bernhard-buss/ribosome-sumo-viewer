@@ -5,6 +5,10 @@ minor number for new features, the patch number for smaller changes and fixes. T
 say what changed for the person using the viewer. This file is the only place the history is
 written; the Changelog page of the in-page help renders it.
 
+## 0.16.4 — 2026-12-09
+
+- **Atlas SUMO literature links**: linked the Hendriks et al. 2018 catalogue paper (`?c=hendriks2018endogenous&v=papers`) and the SUMO and protein modification field (`?f=sumo&v=papers`) in the Mechano-Genomics Atlas from the footer and Help (`Data and methods`), alongside a cross-link to the Polysome AUC Viewer.
+
 ## 0.16.3 — 2026-12-09
 
 - **Top-left Centaeva tools menu & app icon**: added an SVG favicon (`icons/icon.svg`) and moved the Centaeva tools menu launcher on `sumo.centaeva.com` to the top-left position with icons for each tool.

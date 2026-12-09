@@ -13,6 +13,9 @@ const changelog = readFileSync(join(root, "CHANGELOG.md"), "utf8");
 assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
 assert.match(html, /<meta property="og:url" content="https:\/\/sumo\.centaeva\.com\/">/);
 assert.match(html, /<meta property="og:image" content="https:\/\/centaeva\.com\/og\/sumo\.jpg">/);
+assert.match(html, /href="https:\/\/atlas\.centaeva\.com\/\?c=hendriks2018endogenous&amp;v=papers"[^>]*rel="noopener"/);
+assert.match(html, /href="https:\/\/atlas\.centaeva\.com\/\?f=sumo&amp;v=papers"[^>]*rel="noopener"/);
+assert.match(html, /href="https:\/\/polysome\.centaeva\.com"[^>]*rel="noopener"/);
 
 const cssTag = html.match(/<link[^>]+molstar\.css[^>]*>/);
 const jsTag = html.match(/<script[^>]+molstar\.js[^>]*>/);

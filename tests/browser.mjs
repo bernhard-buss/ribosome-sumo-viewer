@@ -104,6 +104,15 @@ try {
   assert.equal(await tbtn.getAttribute("aria-label"), "Dark mode");
   assert.equal(await tbtn.getAttribute("aria-pressed"), "true");
 
+  const hendriksAtlas = page.locator('footer a[href*="atlas.centaeva.com/?c=hendriks2018endogenous"]');
+  const sumoFieldAtlas = page.locator('footer a[href*="atlas.centaeva.com/?f=sumo"]');
+  assert.equal(await hendriksAtlas.count(), 1);
+  assert.equal(await sumoFieldAtlas.count(), 1);
+  assert.equal(await hendriksAtlas.getAttribute("target"), "_blank");
+  assert.equal(await hendriksAtlas.getAttribute("rel"), "noopener");
+  assert.equal(await sumoFieldAtlas.getAttribute("target"), "_blank");
+  assert.equal(await sumoFieldAtlas.getAttribute("rel"), "noopener");
+
   // Help, Stats, Views dialogs open cleanly and restore focus
   await page.locator("#helpbtn").click();
   await page.locator("#help[open]").waitFor();
