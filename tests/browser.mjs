@@ -140,5 +140,6 @@ try {
   console.log("browser OK: offline Mol* fallback, keyboard nav, dialogs, and 390px layout verified");
 } finally {
   await browser.close();
+  server.closeAllConnections?.();
   server.close();
 }
