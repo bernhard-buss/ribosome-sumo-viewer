@@ -5,6 +5,10 @@ minor number for new features, the patch number for smaller changes and fixes. T
 say what changed for the person using the viewer. This file is the only place the history is
 written; the Changelog page of the in-page help renders it.
 
+## 0.16.2 — 2026-12-09
+
+- **Reduced motion in 3D view**: camera transitions (`Views`, `Focus`, `Overview`, and double-click zoom) now snap immediately (`0 ms`) when `prefers-reduced-motion: reduce` is enabled.
+
 ## 0.16.1 — 2026-12-09
 
 - **Offline 3D fallback & keyboard navigation**: keep the site table, filters, site details, statistics, user-table upload, and CSV export working cleanly with a clear fallback banner when `cdn.jsdelivr.net` (Mol*) is blocked or offline; add full keyboard navigation (`Tab`, `Enter`, `Space`, arrows) across legend swatches, table rows, sortable column headers, and Statistics table links; keep the theme toggle's `aria-label="Dark mode"` paired with `aria-pressed`; add screen-reader status announcements (`#rsv-live`), dialog scroll containment and focus return, `prefers-reduced-motion` support on progress bars, and enlarged coarse-pointer touch targets.

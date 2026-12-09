@@ -950,7 +950,7 @@ onmessage = e => {
 </script>
 <script>
 "use strict";
-const VERSION = "0.16.1";
+const VERSION = "0.16.2";
 const RSV_THEME_KEY = "rsv_theme";
 const DARK_MQ = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
 const themeNow = () => {
@@ -1408,10 +1408,12 @@ function showUser(u) {                 // take a matched table (or none) into th
 }
 function setUser(u) { showUser(u); renderTable(); applyScene(true); }
 
+const animMs = ms => (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms);
 function setView(v) {
   if (!viewer) return;
-  viewer.plugin.canvas3d.requestCameraReset({ durationMs: 350, snapshot: { target: v.target, position: v.position, up: v.up, radius: meta.radius } });
-  focusOn = false; updateFocusCtl(); syncSoon(700);
+  const dur = animMs(350);
+  viewer.plugin.canvas3d.requestCameraReset({ durationMs: dur, snapshot: { target: v.target, position: v.position, up: v.up, radius: meta.radius } });
+  focusOn = false; updateFocusCtl(); syncSoon(dur + 350);
 }
 
 // ---- focus and overview -------------------------------------------------------------------
@@ -1432,10 +1434,11 @@ function markedPoint() {
 }
 function setFocus(on, ms = 350) {
   if (!viewer) return;
+  const dur = animMs(ms);
   const p = on && markedPoint();
-  if (p) { zoomTo(p, FOCUS_DISTANCE, ms); focusOn = true; peekSoon(ms + 150); if (!peekWatching) { peekWatching = true; requestAnimationFrame(peekWatch); } }
-  else if (!on) { viewer.plugin.canvas3d.requestCameraReset({ durationMs: ms }); focusOn = false; clearPeek(); }
-  updateFocusCtl(); syncSoon(ms + 300);
+  if (p) { zoomTo(p, FOCUS_DISTANCE, dur); focusOn = true; peekSoon(dur + 150); if (!peekWatching) { peekWatching = true; requestAnimationFrame(peekWatch); } }
+  else if (!on) { viewer.plugin.canvas3d.requestCameraReset({ durationMs: dur }); focusOn = false; clearPeek(); }
+  updateFocusCtl(); syncSoon(dur + 300);
 }
 
 // ---- the peek ---------------------------------------------------------------------------------
@@ -1582,10 +1585,11 @@ function unclip() {
 // as it is, so that nothing in front of or behind the point is cut away.
 function zoomTo(point, distance = 70, ms = 350) {
   if (!viewer) return;
+  const dur = animMs(ms);
   const cam = viewer.plugin.canvas3d.camera, c = cam.getSnapshot();
   const d = [0, 1, 2].map(i => c.position[i] - c.target[i]), n = Math.hypot(...d) || 1;
-  cam.setState({ target: point, position: point.map((v, i) => v + d[i] / n * distance), up: c.up }, ms);
-  syncSoon(ms + 300);
+  cam.setState({ target: point, position: point.map((v, i) => v + d[i] / n * distance), up: c.up }, dur);
+  syncSoon(dur + 300);
 }
 function focusSite(s) {
   if (freeOf) {                                        // the free protein: its own coordinates, or the model of this site's protein
