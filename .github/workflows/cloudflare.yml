@@ -22,6 +22,10 @@ jobs:
           node-version: 24
       - name: Page, SRI, and data checks
         run: node tests/page.mjs
+      - name: Install Playwright for browser test
+        run: mkdir -p /tmp/pw && npm install --prefix /tmp/pw --no-save playwright-core@1.65.2
+      - name: Browser test (CSP, offline Mol* fallback, keyboard, 390px)
+        run: NODE_PATH=/tmp/pw/node_modules node tests/browser.mjs
 
   cloudflare:
     # The same site files to Cloudflare, at https://sumo.centaeva.com (wrangler.jsonc).
