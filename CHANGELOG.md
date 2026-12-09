@@ -5,6 +5,10 @@ minor number for new features, the patch number for smaller changes and fixes. T
 say what changed for the person using the viewer. This file is the only place the history is
 written; the Changelog page of the in-page help renders it.
 
+## 0.16.3 — 2026-12-09
+
+- **Top-left Centaeva tools menu & app icon**: added an SVG favicon (`icons/icon.svg`) and moved the Centaeva tools menu launcher on `sumo.centaeva.com` to the top-left position with icons for each tool.
+
 ## 0.16.2 — 2026-12-09
 
 - **Reduced motion in 3D view**: camera transitions (`Views`, `Focus`, `Overview`, and double-click zoom) now snap immediately (`0 ms`) when `prefers-reduced-motion: reduce` is enabled.

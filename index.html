@@ -15,6 +15,7 @@
 <meta property="og:image:alt" content="The Ribosome SUMO Viewer: SUMO sites on the human ribosome in 3D">
 <meta name="twitter:card" content="summary_large_image">
 <title>Ribosome SUMO Viewer</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6f7f9" id="themeMeta">
 <script>
@@ -775,7 +776,7 @@ try{var t=localStorage.getItem("rsv_theme");if(t!=="light"&&t!=="dark")t=matchMe
           <article data-entry="missing"><h3>What is not shown</h3>
             <p>A structure lists the sites of the proteins it contains. The mature 80S lacks the mobile stalks (uL1/RPL10A, uL10/RPLP0, P1, uL11/RPL12, uL16/RPL10) and the paralogues RPL7L1 and RPL26L1; the decoding 80S resolves RPL10A, RPL12 and RPL10, and the pre-60S particles hold RPL7L1. The P-stalk proteins RPLP0 and RPLP1 have no side-chain coordinates in any of the structures, and RPL26L1 is in none. Not listed anywhere: lysines in the ubiquitin moieties of RPS27A and UBA52, which are cleaved off before these proteins enter the ribosome, and sites of non-ribosomal proteins, the factors included.</p></article>
           <article data-entry="centaeva"><h3>Centaeva</h3>
-            <p>The Centaeva mark at the top left opens <a href="https://centaeva.com" target="_blank" rel="noopener">centaeva.com</a> in a new tab, with the other tools. This viewer is also at <a href="https://sumo.centaeva.com" target="_blank" rel="noopener">sumo.centaeva.com</a>.</p></article>
+            <p>On <code>sumo.centaeva.com</code>, the tools button at the top left opens the menu of Centaeva tools with their icons; elsewhere the Centaeva mark opens <a href="https://centaeva.com" target="_blank" rel="noopener">centaeva.com</a> in a new tab. This viewer is at <a href="https://sumo.centaeva.com" target="_blank" rel="noopener">sumo.centaeva.com</a>.</p></article>
           <article data-entry="software"><h3>Software</h3>
             <p>Drawn with <a href="https://molstar.org" target="_blank" rel="noopener">Mol*</a> (Sehnal et al., Nucleic Acids Res 2021) from <a href="https://molstar.org/mol-view-spec/" target="_blank" rel="noopener">MolViewSpec</a> scenes. The files <code>data/&lt;PDB code&gt;/scene_*.mvsj</code> also open in the stand-alone Mol* viewer. Structural annotation with gemmi and FreeSASA. This page is one HTML file without a build step; licence MIT.</p></article>
         </section>
@@ -950,7 +951,7 @@ onmessage = e => {
 </script>
 <script>
 "use strict";
-const VERSION = "0.16.2";
+const VERSION = "0.16.3";
 const RSV_THEME_KEY = "rsv_theme";
 const DARK_MQ = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
 const themeNow = () => {
