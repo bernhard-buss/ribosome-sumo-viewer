@@ -5,6 +5,10 @@ minor number for new features, the patch number for smaller changes and fixes. T
 say what changed for the person using the viewer. This file is the only place the history is
 written; the Changelog page of the in-page help renders it.
 
+## 0.16.0 — 2026-12-08
+
+- **Filtered CSV export, 3D PNG snapshot, and print styling**: download the currently filtered and sorted site table (including AlphaFold/PDB room fit and custom user columns) via **CSV**; save a **PNG** snapshot of the 3D scene directly from the header; and print cleanly from desktop or paper layout.
+
 ## 0.15.2 — 2026-12-08
 
 - **Dark-mode contrast and keyboard focus**: brighten deep-indigo window/category swatches (`#332288` → `#8675F0`) in dark mode for readable contrast against dark surfaces, and add visible keyboard focus rings across controls.

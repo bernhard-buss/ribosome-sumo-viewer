@@ -160,8 +160,9 @@ try{var t=localStorage.getItem("rsv_theme");if(t!=="light"&&t!=="dark")t=matchMe
   .vrow .vname { font-weight: 600; word-break: break-word; }
   .vrow .vdate { font-size: 12px; color: var(--muted); }
   #vernew[hidden] { display: none; }
-  #hclose, #viewsbtn, #viewsClose, #viewsdlg button, #statsbtn, #sclose, #linkbtn { font: inherit; font-size: 13px; padding: 4px 12px; border: 1px solid var(--line); background: var(--panel); border-radius: 5px; cursor: pointer; color: var(--ink); }
-  #hclose:hover, #viewsbtn:hover, #viewsClose:hover, #viewsdlg button:hover, #statsbtn:hover, #sclose:hover, #linkbtn:hover { border-color: var(--hover-line); }
+  #hclose, #viewsbtn, #viewsClose, #viewsdlg button, #statsbtn, #sclose, #linkbtn, #pngbtn, #csvbtn { font: inherit; font-size: 13px; padding: 4px 12px; border: 1px solid var(--line); background: var(--panel); border-radius: 5px; cursor: pointer; color: var(--ink); }
+  #hclose:hover, #viewsbtn:hover, #viewsClose:hover, #viewsdlg button:hover, #statsbtn:hover, #sclose:hover, #linkbtn:hover, #pngbtn:hover, #csvbtn:hover { border-color: var(--hover-line); }
+  #csvbtn { font-size: 12px; padding: 2px 9px; }
   #linkbtn { min-width: 86px; }
   .ib { width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font: inherit; flex: none; }
   .ib:hover { border-color: var(--hover-line); color: var(--accent); }
@@ -288,6 +289,15 @@ try{var t=localStorage.getItem("rsv_theme");if(t!=="light"&&t!=="dark")t=matchMe
     body { height: auto; } main { grid-template-columns: 1fr; }
     #stage { height: 62vh; } aside { border-left: 0; border-top: 1px solid var(--line); } #tablewrap { max-height: 60vh; }
   }
+  @media print {
+    :root { --bg: #fff; --panel: #fff; --ink: #111; --muted: #555; --line: #ccc; }
+    body { height: auto; background: #fff; color: #111; overflow: visible; }
+    .hdr-right, #overlays, #focusctl, #structblock, #userblock, .filters, .cva-slot, #help, #viewsdlg, #stats, .hl, .starbtn { display: none !important; }
+    main { display: block; height: auto; }
+    #stage { height: 340px; page-break-inside: avoid; }
+    aside { border: 0; overflow: visible; }
+    #tablewrap { max-height: none; overflow: visible; }
+  }
 </style>
 </head>
 <body>
@@ -301,6 +311,7 @@ try{var t=localStorage.getItem("rsv_theme");if(t!=="light"&&t!=="dark")t=matchMe
     <button type="button" id="viewsbtn" title="Save or load filter and structure views">Views</button>
     <a class="hl" href="#help/start/account" data-help="start/account" title="Help: starred sites, saved views and Centaeva account">ⓘ</a>
     <button id="statsbtn" title="Statistics on the sites">Statistics</button>
+    <button type="button" id="pngbtn" title="Save the current 3D view as a PNG image">PNG</button>
     <button type="button" id="themebtn" class="ib" aria-label="Dark mode" title="Dark mode" aria-pressed="false">
       <svg class="moon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 10.1A5.6 5.6 0 015.9 2.8a5.6 5.6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
       <svg class="sun" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -357,7 +368,7 @@ try{var t=localStorage.getItem("rsv_theme");if(t!=="light"&&t!=="dark")t=matchMe
         <select id="fenv" aria-label="Environment"><option value="">any environment</option><option>exposed</option><option>rRNA contact</option><option>buried</option><option>not modelled</option></select>
         <select id="fmore" aria-label="Further filter"></select>
         <select id="fsig" aria-label="Significance"><option value="">any significance</option><option value="mg132">MG132 q &lt; 0.05</option><option value="hs">heat shock q &lt; 0.05</option><option value="either">either q &lt; 0.05</option><option value="both">both q &lt; 0.05</option></select>
-        <span id="count"></span><a class="hl" href="#help/table/filters" data-help="table/filters" title="Help: filtering and sorting the site table">ⓘ</a>
+        <span id="count"></span><button type="button" id="csvbtn" title="Download visible (filtered &amp; sorted) sites as CSV">CSV</button><a class="hl" href="#help/table/filters" data-help="table/filters" title="Help: filtering and sorting the site table">ⓘ</a>
       </div>
     </div>
     <div id="tablewrap">
@@ -514,7 +525,7 @@ try{var t=localStorage.getItem("rsv_theme");if(t!=="light"&&t!=="dark")t=matchMe
               <tr><td>edge-on, first and second side</td><td>both ribosomes side by side, turned a quarter around the line that joins them</td></tr>
               <tr><td>from the stalled / collided ribosome</td><td>along that line: the named ribosome is in front and hides the other</td></tr></table></article>
           <article data-entry="toolbar"><h3>The toolbar at the right edge</h3>
-            <p>These buttons belong to Mol*, the program that draws the structure. From the top: <i>Reset Zoom</i> brings the whole particle back into view; <i>Screenshot</i> saves the current picture as an image; <i>Toggle Controls Panel</i> opens Mol*'s own panels (sequence, components, measurements) for anything this page does not offer; <i>Toggle Full Screen</i>; <i>Settings / Controls Info</i>; <i>Illumination</i>.</p>
+            <p>These buttons belong to Mol*, the program that draws the structure. From the top: <i>Reset Zoom</i> brings the whole particle back into view; <i>Screenshot</i> saves the current picture as an image; <i>Toggle Controls Panel</i> opens Mol*'s own panels (sequence, components, measurements) for anything this page does not offer; <i>Toggle Full Screen</i>; <i>Settings / Controls Info</i>; <i>Illumination</i>. The <b>PNG</b> button in the top bar also downloads a quick PNG snapshot of the current 3D view.</p>
             <p>Changes made in Mol*'s panels are replaced when a structure or a colouring is chosen or a table is loaded.</p></article>
           <article data-entry="selection"><h3>The selected site</h3>
             <p>Selecting a row in the table moves the camera to that lysine and outlines it in green; clicking a residue in the structure outlines it the same way and pins its label. The outline stays until another site or residue is selected, or until a click on empty space.</p></article>
@@ -650,7 +661,7 @@ try{var t=localStorage.getItem("rsv_theme");if(t!=="light"&&t!=="dark")t=matchMe
           <article data-entry="filters"><h3>Filtering and sorting</h3>
             <p>The search box keeps the sites whose name contains the text (<code>RPS3</code>, <code>RACK1 K2</code>). The first menu restricts to a subunit or one of its regions, the second to one environment, the third to sites in an MG132 or a heat-shock hotspot (any, or one in particular), at the subunit interface, near a partner, on one ribosome of the disome, by room for SUMO or by what takes that room, changed against the mature 80S, or with another modification recorded; it offers what applies to the structure shown. The significance switch keeps the sites that change significantly (q &lt; 0.05) with MG132, with heat shock, with either, or with both. The counter shows how many sites remain.</p>
             <p>The <i>Show</i> buttons of the Statistics window set these filters and the matching colouring for you.</p>
-            <p>Click a column header to sort by it; click again to reverse. Number columns start with the largest value.</p></article>
+            <p>Click a column header to sort by it; click again to reverse. Number columns start with the largest value. Click <b>CSV</b> beside the counter to download the currently visible (filtered and sorted) rows, including room-for-SUMO metrics and any custom column you loaded.</p></article>
           <article data-entry="select"><h3>Selecting a site</h3>
             <p>Click a row. The structure focuses on the lysine — a close-up in which what lies in front of it fades away (<i>Overview</i> at the bottom right of the structure brings the whole back; see <a data-help="view/focus" href="#help/view/focus">Focus and overview</a>) — and outlines it, and the details appear below the table. Rows in grey are sites that are not modelled in the structure shown; they have details but no position to focus on. The line <i>Elsewhere</i> of the details tells whether another structure resolves them.</p></article>
           <article data-entry="details"><h3>The site details</h3>
@@ -924,7 +935,7 @@ onmessage = e => {
 };
 </script>
 <script>
-const VERSION = "0.15.2";
+const VERSION = "0.16.0";
 const RSV_THEME_KEY = "rsv_theme";
 const DARK_MQ = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
 const themeNow = () => {
@@ -1694,6 +1705,48 @@ function renderTable() {
   $("uth").hidden = !uc; $("uth").textContent = uc || ""; $("uth").title = uc ? "Your data: " + uc : "";
   $("count").textContent = `${rows.length} of ${sites.length} ${multi() ? "site copies" : "sites"}`;
   syncUrl();
+}
+const csvCell = v => {
+  const s = v == null ? "" : String(v);
+  return /[,"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+function exportVisibleCsv() {
+  if (!sites || !sites.length) return;
+  const rows = visibleSites(), uc = userCol(), pm = !!shownProtein, em = !!shownEntry;
+  const head = [pm ? "protein_acc" : em ? "pdb_entry" : "structure", "gene", "position", "chain",
+    em ? "chain_region" : "region", pm ? "room_model" : em ? "room" : "environment",
+    pm || em ? "fit_fraction" : "mg132_log2fc", "mg132_q", "hs_log2fc", "hs_q", "z_ctrl", "z_mg132", "z_hs"];
+  if (uc) head.push(uc);
+  const tag = shownProtein ? shownProtein.acc : shownEntry ? shownEntry.id : (sid || "ribosome");
+  const lines = [head.map(csvCell).join(",")];
+  for (const s of rows) {
+    const rec = [tag, s.gene, s.position, s.chain || "", s.region || "",
+      pm ? (s.room_free || (s.unplaced ? "not placed" : "")) : em ? (s.room || (s.x == null ? "not modelled" : "")) : (s.environment || ""),
+      pm ? (s.fit_free ?? "") : em ? (s.fit ?? "") : (s.lfc_mg132 ?? ""), s.q_mg132 ?? "", s.lfc_hs ?? "", s.q_hs ?? "",
+      s.z_ctrl ?? "", s.z_mg132 ?? "", s.z_hs ?? ""];
+    if (uc) rec.push(userValue(s, uc) ?? "");
+    lines.push(rec.map(csvCell).join(","));
+  }
+  const a = document.createElement("a"), u = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" }));
+  a.href = u; a.download = `sumo-sites-${String(tag).toLowerCase()}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+async function exportSnapshotPng() {
+  const tag = (shownProtein?.acc || shownEntry?.id || sid || "ribosome").toLowerCase();
+  const btn = $("pngbtn");
+  let uri = null;
+  try {
+    const vp = viewer?.plugin?.helpers?.viewportScreenshot;
+    if (vp && vp.getImageDataUri) uri = await vp.getImageDataUri();
+  } catch (e) {}
+  if (!uri) {
+    try { viewer?.plugin?.canvas3d?.requestDraw?.(true); } catch (e) {}
+    const cv = $("viewer")?.querySelector("canvas");
+    if (cv) try { uri = cv.toDataURL("image/png"); } catch (e) {}
+  }
+  if (!uri) { if (btn) { btn.textContent = "Unavailable"; setTimeout(() => { btn.textContent = "PNG"; }, 1600); } return; }
+  const a = document.createElement("a"); a.href = uri; a.download = `sumo-view-${tag}.png`; document.body.appendChild(a); a.click(); a.remove();
+  if (btn) { btn.textContent = "Saved ✓"; setTimeout(() => { btn.textContent = "PNG"; }, 1600); }
 }
 
 function renderDetail(s) {
@@ -3109,6 +3162,8 @@ async function main() {
                    stars: () => [...STARS], toggleStar, views: loadViews, saveView, loadView, deleteView };
   initHelp();
   initStats();
+  $("csvbtn").addEventListener("click", exportVisibleCsv);
+  $("pngbtn").addEventListener("click", exportSnapshotPng);
   await initInteraction();
   const st = readUrlState(), deep = location.hash;     // the address is rewritten once the page is set up
   const onData = () => { if (deep.startsWith("#help")) openHelp(deep.slice(6)); else if (deep === "#stats") openStats(); };
