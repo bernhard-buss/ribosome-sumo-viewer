@@ -5,6 +5,10 @@ minor number for new features, the patch number for smaller changes and fixes. T
 say what changed for the person using the viewer. This file is the only place the history is
 written; the Changelog page of the in-page help renders it.
 
+## 0.16.1 — 2026-12-09
+
+- **Offline 3D fallback & keyboard navigation**: keep the site table, filters, site details, statistics, user-table upload, and CSV export working cleanly with a clear fallback banner when `cdn.jsdelivr.net` (Mol*) is blocked or offline; add full keyboard navigation (`Tab`, `Enter`, `Space`, arrows) across legend swatches, table rows, sortable column headers, and Statistics table links; keep the theme toggle's `aria-label="Dark mode"` paired with `aria-pressed`; add screen-reader status announcements (`#rsv-live`), dialog scroll containment and focus return, `prefers-reduced-motion` support on progress bars, and enlarged coarse-pointer touch targets.
+
 ## 0.16.0 — 2026-12-08
 
 - **Filtered CSV export, 3D PNG snapshot, and print styling**: download the currently filtered and sorted site table (including AlphaFold/PDB room fit and custom user columns) via **CSV**; save a **PNG** snapshot of the 3D scene directly from the header; and print cleanly from desktop or paper layout.

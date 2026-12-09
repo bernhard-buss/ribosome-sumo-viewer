@@ -78,6 +78,10 @@ try{var t=localStorage.getItem("rsv_theme");if(t!=="light"&&t!=="dark")t=matchMe
   main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 430px; }
   #stage { position: relative; min-height: 380px; background: var(--stage-bg); }
   #viewer { position: absolute; inset: 0; }
+  .viewer-offline { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 24px; text-align: center; color: var(--muted); }
+  .viewer-offline h2 { margin: 0 0 8px; font-size: 16px; color: var(--ink); }
+  .viewer-offline p { margin: 0; max-width: 44ch; font-size: 13px; line-height: 1.5; }
+  .sr { position: absolute; clip-path: inset(50%); overflow: hidden; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; white-space: nowrap; }
   #busy { position: absolute; left: 12px; top: 12px; z-index: 5; background: var(--overlay); border: 1px solid var(--line); border-radius: 6px;
           padding: 6px 10px; font-size: 13px; color: var(--muted); }
   #busy[hidden] { display: none; }
@@ -106,6 +110,7 @@ try{var t=localStorage.getItem("rsv_theme");if(t!=="light"&&t!=="dark")t=matchMe
   .legend .ticks { display: flex; justify-content: space-between; margin-top: 2px; font-variant-numeric: tabular-nums; }
   .legend .keys { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; }
   .legend .sw { cursor: pointer; } .legend .sw:hover { color: var(--ink); }
+  .legend .sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
   #sumothr { display: flex; align-items: center; gap: 6px; margin-top: 6px; } #sumothr[hidden] { display: none; } #sumothr input { flex: 1; min-width: 0; accent-color: var(--accent); }
   .legend .hid { opacity: .45; text-decoration: line-through; } .legend .bar.hid { opacity: .3; }
   .block[hidden] { display: none; }
@@ -148,6 +153,8 @@ try{var t=localStorage.getItem("rsv_theme");if(t!=="light"&&t!=="dark")t=matchMe
   .cva-slot { display: inline-flex; align-items: center; position: relative; }
   .starbtn { border: 0; background: none; padding: 0 4px 0 0; font-size: 14px; line-height: 1; cursor: pointer; color: var(--muted); }
   .starbtn.on { color: var(--star-on); }
+  dialog:modal { overscroll-behavior: contain; }
+  dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
   dialog#viewsdlg { width: min(500px, 94vw); max-height: min(620px, 86vh); border: 1px solid var(--line); border-radius: 10px; padding: 0; background: var(--panel); color: var(--ink); }
   dialog#viewsdlg::backdrop { background: var(--backdrop); }
   .vwrap { display: flex; flex-direction: column; max-height: min(620px, 86vh); }
@@ -246,7 +253,13 @@ try{var t=localStorage.getItem("rsv_theme");if(t!=="light"&&t!=="dark")t=matchMe
   .hcontent article { scroll-margin-top: 10px; padding: 8px 10px; margin: 0 -10px 6px; border-radius: 8px; }
   .hcontent article.flash { animation: hflash 1.8s ease-out; }
   @keyframes hflash { from { background: var(--flash); } to { background: transparent; } }
-  @media (prefers-reduced-motion: reduce) { .hcontent article.flash { animation: none; background: var(--flash-static); } }
+  @media (prefers-reduced-motion: reduce) { .hcontent article.flash { animation: none; background: var(--flash-static); } #fitbar .pbar i { transition: none; } }
+  @media (pointer: coarse) {
+    .hdr-right { gap: 12px; }
+    .ib, a.hl { position: relative; }
+    a.hl { display: inline-block; }
+    .ib::after, a.hl::after { content: ""; position: absolute; inset: -6px; }
+  }
   .htable { border-collapse: collapse; width: 100%; max-width: 78ch; font-size: 13px; margin: 2px 0 8px; }
   .htable th { position: static; background: var(--th-bg); text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); cursor: default; }
   .htable td { padding: 5px 8px; border-bottom: 1px solid var(--row-line); white-space: normal; vertical-align: top; }
@@ -321,6 +334,7 @@ try{var t=localStorage.getItem("rsv_theme");if(t!=="light"&&t!=="dark")t=matchMe
   </span>
 </header>
 <main>
+  <div id="rsv-live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="stage"><div id="viewer"></div><div id="busy">Loading the structure…</div><div id="overlays"><a class="stagehelp" href="#help/view/mouse" data-help="view/mouse" title="Help: mouse and touch controls">ⓘ rotate · zoom · move</a><div id="freebar" hidden></div><div id="fitbar" hidden><span id="fitmsg"></span><span class="pbar"><i id="fitprog"></i></span><a class="hl" href="#help/room/browser" data-help="room/browser" title="Help: room for SUMO computed in your browser">ⓘ</a></div><div id="pin" hidden></div></div>
     <div id="focusctl" class="seg off"><button id="focusbtn" aria-pressed="false" title="Close-up of the marked residue; what lies in front of it fades away">Focus</button><button id="overviewbtn" aria-pressed="true" title="The whole structure, from the same direction">Overview</button><a class="hl" href="#help/view/focus" data-help="view/focus" title="Help: focus and overview">ⓘ</a></div></div>
   <aside>
@@ -936,7 +950,7 @@ onmessage = e => {
 </script>
 <script>
 "use strict";
-const VERSION = "0.16.0";
+const VERSION = "0.16.1";
 const RSV_THEME_KEY = "rsv_theme";
 const DARK_MQ = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
 const themeNow = () => {
@@ -954,8 +968,8 @@ function applyTheme(updateScene = true) {
   else document.documentElement.removeAttribute("data-theme");
   const dark = isDark(), b = $("themebtn");
   if (b) {
-    b.title = dark ? "Light mode" : "Dark mode";
-    b.setAttribute("aria-label", b.title);
+    b.title = dark ? "Switch to light" : "Switch to dark";
+    b.setAttribute("aria-label", "Dark mode");
     b.setAttribute("aria-pressed", dark ? "true" : "false");
   }
   const m = $("themeMeta");
@@ -986,6 +1000,7 @@ const REGION_ORDER = ["40S head", "40S body", "60S central protuberance", "60S b
 const REGION_SHORT = { "60S central protuberance": "60S CP" };
 const GROUP_LABEL = { Response: "Response to stress", Position: "Position and context" };
 const $ = id => document.getElementById(id);
+const announce = msg => { const el = $("rsv-live"); if (el) el.textContent = msg; };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function safeModelUrl(u) {
   try {
@@ -1246,6 +1261,7 @@ function buildScene(camera) {
 // made while one is running waits for it; of several waiting requests only the newest is carried out.
 let sceneQueue = Promise.resolve(), sceneSeq = 0;
 function applyScene(keepCamera = true, camera = null) {
+  if (!viewer) { $("busy").hidden = true; renderControls(); syncSoon(300); return Promise.resolve(); }
   const seq = ++sceneSeq;
   $("busy").hidden = false; $("busy").textContent = "Loading the structure…";
   const job = sceneQueue.then(async () => {
@@ -1266,7 +1282,7 @@ function legendHtml(L, withBase) {
   const sitePrefix = withBase && !siteMode.startsWith("user:") ? `site:${siteMode}` : null;
   const nSumo = withBase && meta.sumo ? sumoSites().length : 0, sumoLabel = { SUMO: `SUMO placed at ${nSumo === 1 ? "the selected site" : nSumo + " sites"}${nSumo >= SUMO_MAX ? " (the first " + SUMO_MAX + ")" : ""}` };
   if (shownProtein) sumoLabel["free protein (AlphaFold model)"] = "the protein (AlphaFold DB model)";
-  const sw = key => key ? ` data-key="${esc(key)}" class="sw${hidden.has(key) ? " hid" : ""}" title="Click to hide or show"` : "";
+  const sw = key => key ? ` data-key="${esc(key)}" role="button" tabindex="0" aria-pressed="${!hidden.has(key)}" class="sw${hidden.has(key) ? " hid" : ""}" title="Click to hide or show"` : "";
   if (L.kind === "ramp") {
     const [lo, hi] = L.limits, mid = +((lo + hi) / 2).toPrecision(3), key = sitePrefix ? sitePrefix + ":ramp" : null;
     h += `<div${sw(key).replace('class="sw', 'class="bar sw') || ' class="bar"'} style="background:linear-gradient(to right, ${L.ramp.join(", ")})"></div>
@@ -1393,6 +1409,7 @@ function showUser(u) {                 // take a matched table (or none) into th
 function setUser(u) { showUser(u); renderTable(); applyScene(true); }
 
 function setView(v) {
+  if (!viewer) return;
   viewer.plugin.canvas3d.requestCameraReset({ durationMs: 350, snapshot: { target: v.target, position: v.position, up: v.up, radius: meta.radius } });
   focusOn = false; updateFocusCtl(); syncSoon(700);
 }
@@ -1414,6 +1431,7 @@ function markedPoint() {
   return s.x != null ? [s.x, s.y, s.z] : null;
 }
 function setFocus(on, ms = 350) {
+  if (!viewer) return;
   const p = on && markedPoint();
   if (p) { zoomTo(p, FOCUS_DISTANCE, ms); focusOn = true; peekSoon(ms + 150); if (!peekWatching) { peekWatching = true; requestAnimationFrame(peekWatch); } }
   else if (!on) { viewer.plugin.canvas3d.requestCameraReset({ durationMs: ms }); focusOn = false; clearPeek(); }
@@ -1453,6 +1471,7 @@ function markedResidue() {               // chain and residue of the marked resi
 const peekCells = ref => viewer.plugin.state.data.selectQ(q => (ref ? q.byRef(ref) : q.root).subtree().withTag(PEEK_TAG));
 async function clearPeek() {
   clearTimeout(peekTimer); peekView = null;
+  if (!viewer) return;
   const cells = peekCells(); if (!cells.length) return;
   const b = viewer.plugin.build(); for (const c of cells) b.delete(c.transform.ref);
   try { await b.commit(); } catch (e) {}
@@ -1491,6 +1510,7 @@ function peekAtoms(p) {
 }
 let peekView = null;     // direction, reach and target of the last update: a zoom alone changes none of them
 async function updatePeek(force = false) {
+  if (!viewer) return;
   const plugin = viewer.plugin, p = focusOn && markedPoint();
   if (!p) return clearPeek();
   try { if (plugin.canvas3d.camera.transition.inTransition) return peekSoon(200); } catch (e) {}   // a state update would cut the camera move short
@@ -1561,6 +1581,7 @@ function unclip() {
 // Move the camera towards a point along the current line of sight; the clipping radius stays
 // as it is, so that nothing in front of or behind the point is cut away.
 function zoomTo(point, distance = 70, ms = 350) {
+  if (!viewer) return;
   const cam = viewer.plugin.canvas3d.camera, c = cam.getSnapshot();
   const d = [0, 1, 2].map(i => c.position[i] - c.target[i]), n = Math.hypot(...d) || 1;
   cam.setState({ target: point, position: point.map((v, i) => v + d[i] / n * distance), up: c.up }, ms);
@@ -1571,11 +1592,11 @@ function focusSite(s) {
     if (s.unplaced) return;
     if (s.protein !== freeOf) { showFree(s.protein); return; }
     const l = freeData.get(freeOf).lysines.find(x => x.position === modelPos(s));
-    viewer.structureInteractivity({ elements: { label_asym_id: "A", label_seq_id: modelPos(s) }, action: "select" });
+    if (viewer) viewer.structureInteractivity({ elements: { label_asym_id: "A", label_seq_id: modelPos(s) }, action: "select" });
     if (l && l.x != null) setFocus(true);
     return;
   }
-  if (s.x == null) return;
+  if (s.x == null || !viewer) return;
   viewer.structureInteractivity({ elements: { label_asym_id: s.label_asym, label_seq_id: s.label_seq }, action: "select" });
   setFocus(true);
 }
@@ -1623,7 +1644,7 @@ function pinLabel(r, site) {
 }
 function unpin(clearSelection = true) {
   $("pin").hidden = true; $("pin").innerHTML = "";
-  if (clearSelection) { try { viewer.plugin.managers.interactivity.lociSelects.deselectAll(); } catch (e) {} }
+  if (clearSelection && viewer) { try { viewer.plugin.managers.interactivity.lociSelects.deselectAll(); } catch (e) {} }
   updateFocusCtl();
 }
 function onStructureClick(e) {
@@ -1697,7 +1718,11 @@ function renderTable() {
   const th = document.querySelector('th[data-k="environment"]'), ta = th.querySelector("a"), tr0 = document.querySelector('th[data-k="region"]');
   th.firstChild.textContent = pm ? "Room for SUMO (model) " : em ? "Room for SUMO " : "Environment "; ta.dataset.help = pm || em ? "room/browser" : "env/classes"; ta.href = "#help/" + ta.dataset.help;
   tr0.firstChild.textContent = em ? "Chain " : "Region ";
-  $("rows").innerHTML = rows.map(s => `<tr data-i="${s.i}" class="${s.x == null ? "off" : ""}${selected === s.i ? " sel" : ""}"
+  for (const thEl of document.querySelectorAll("thead th[data-k]")) {
+    thEl.setAttribute("tabindex", "0");
+    thEl.setAttribute("aria-sort", sort.k === thEl.dataset.k ? (sort.dir > 0 ? "ascending" : "descending") : "none");
+  }
+  $("rows").innerHTML = rows.map(s => `<tr data-i="${s.i}" tabindex="0" aria-selected="${selected === s.i}" class="${s.x == null ? "off" : ""}${selected === s.i ? " sel" : ""}"
       ${s.x == null ? (pm ? 'title="Not placed on the model: its sequence context was not found"' : 'title="Not modelled in this structure"') : ""}>
       <td>${starBtn(s)}${esc(s.gene)} K${s.position}${multi() ? `<span class="ptag">${esc(s.particle)}</span>` : em ? `<span class="ptag">${esc(s.chain)}</span>` : ""}</td><td title="${esc(s.region)}">${esc(REGION_SHORT[s.region] || s.region)}</td>
       <td>${mid(s)}</td>
@@ -1731,6 +1756,7 @@ function exportVisibleCsv() {
   const a = document.createElement("a"), u = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" }));
   a.href = u; a.download = `sumo-sites-${String(tag).toLowerCase()}.csv`; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 2000);
+  announce(`Exported ${rows.length} sites as CSV.`);
 }
 async function exportSnapshotPng() {
   const tag = (shownProtein?.acc || shownEntry?.id || sid || "ribosome").toLowerCase();
@@ -1745,9 +1771,10 @@ async function exportSnapshotPng() {
     const cv = $("viewer")?.querySelector("canvas");
     if (cv) try { uri = cv.toDataURL("image/png"); } catch (e) {}
   }
-  if (!uri) { if (btn) { btn.textContent = "Unavailable"; setTimeout(() => { btn.textContent = "PNG"; }, 1600); } return; }
+  if (!uri) { if (btn) { btn.textContent = "Unavailable"; setTimeout(() => { btn.textContent = "PNG"; }, 1600); } announce("PNG snapshot unavailable."); return; }
   const a = document.createElement("a"); a.href = uri; a.download = `sumo-view-${tag}.png`; document.body.appendChild(a); a.click(); a.remove();
   if (btn) { btn.textContent = "Saved ✓"; setTimeout(() => { btn.textContent = "PNG"; }, 1600); }
+  announce("Saved PNG snapshot.");
 }
 
 function renderDetail(s) {
@@ -1916,9 +1943,9 @@ function revealRow(i) {                 // scroll the table, not the page, so th
 function select(i, focus = true) {
   const s = sites[i]; selected = i; renderDetail(s);
   if (focus) focusSite(s);
-  else if (freeOf && !s.unplaced) viewer.structureInteractivity({ elements: { label_asym_id: "A", label_seq_id: modelPos(s) }, action: "select" });
-  else if (s.x != null) viewer.structureInteractivity({ elements: { label_asym_id: s.label_asym, label_seq_id: s.label_seq }, action: "select" });
-  for (const tr of $("rows").children) tr.classList.toggle("sel", +tr.dataset.i === i);
+  else if (viewer && freeOf && !s.unplaced) viewer.structureInteractivity({ elements: { label_asym_id: "A", label_seq_id: modelPos(s) }, action: "select" });
+  else if (viewer && s.x != null) viewer.structureInteractivity({ elements: { label_asym_id: s.label_asym, label_seq_id: s.label_seq }, action: "select" });
+  for (const tr of $("rows").children) { const on = +tr.dataset.i === i; tr.classList.toggle("sel", on); tr.setAttribute("aria-selected", String(on)); }
   if (!focus) updateFocusCtl();
   syncUrl(); if (focus) syncSoon(700);
 }
@@ -2067,7 +2094,7 @@ function renderStateStats() {
   const ovRows = ov.map(r => `<tr>${multi() ? `<td>${esc(r.particle)} ribosome</td>` : ""}<td class="num">${r.ribosomal_proteins}</td><td class="num">${r.sites}</td><td class="num">${r.modelled}</td>
       <td class="num">${r.exposed}</td><td class="num">${r.rna_contact}</td><td class="num">${r.buried}</td><td class="num">${r.not_modelled}</td><td class="num">${r.covered_by_partner}</td></tr>`).join("");
   const add = sites.filter(gained), seen = new Set(), addOnce = add.filter(s => !seen.has(s.label) && seen.add(s.label));
-  const siteRow = (s, cells) => `<tr data-site="${esc(s.label)}|${esc(s.particle ?? "")}" title="Show this site">${cells}</tr>`;
+  const siteRow = (s, cells) => `<tr data-site="${esc(s.label)}|${esc(s.particle ?? "")}" tabindex="0" title="Show this site">${cells}</tr>`;
   const kind = k => k === "factor" ? "a factor" : k === "other ribosome" ? "the other ribosome" : k;
   const tests = stats.partners.map(r => `<tr class="${r.q < 0.05 ? "sig" : ""}">${multi() ? `<td>${esc(r.particle)}</td>` : ""}<td>${esc(kind(r.partner))}</td>
       <td class="num">${r.sites_near} / ${r.sites}</td><td class="num">${r.lysines_near} / ${r.lysines}</td>
@@ -2112,7 +2139,7 @@ function fitSection() {
   const row = (name, get, t) => `<tr><td>${esc(name)}</td>${classes.map(c => `<td>${share(get(c), t)}</td>`).join("")}<td class="num">${t}</td></tr>`;
   const tests = (f.tests || []).map(r => `<tr class="${r.p < 0.05 ? "sig" : ""}"><td>${esc(r.question)}</td><td>${r.x_a} of ${r.n_a} ${esc(r.group_a)}</td>
       <td>${r.x_b} of ${r.n_b} ${esc(r.group_b)}</td><td class="num">${(+r.odds_ratio).toFixed(2)} (${ci(r.conf_low, r.conf_high)})</td><td class="num">${fmtP(r.p)}</td></tr>`).join("");
-  const taken = f.taken.map(r => `<tr data-site="${esc(r.label)}|${esc(r.particle ?? "")}" title="Show this site"><td>${esc(r.label)}${multi() ? `<span class="ptag">${esc(r.particle)}</span>` : ""}</td>
+  const taken = f.taken.map(r => `<tr data-site="${esc(r.label)}|${esc(r.particle ?? "")}" tabindex="0" title="Show this site"><td>${esc(r.label)}${multi() ? `<span class="ptag">${esc(r.particle)}</span>` : ""}</td>
       <td>${esc(TAKEN_SHORT[r.taken_by] || r.taken_by)}</td><td class="num">${pct1(r.fit)}</td><td class="num">${pct1(r.fit_without)}</td>
       <td class="num">${fmt(r.lfc_mg132)}${r.sig_mg132 ? "" : ` <span class="dim">n.s.</span>`}</td></tr>`).join("");
   return `<h3 id="s-room">Room for SUMO ${sinfo("room")}</h3>
@@ -2178,7 +2205,8 @@ function syncHash() {                                  // the address follows th
   if ($("help").open) return;                          // the help keeps its own address while it is open
   history.replaceState(null, "", $("stats").open ? "#stats" : location.pathname + location.search);
 }
-function openStats() { const d = $("stats"); if (!d.open) d.showModal(); $("scontent").scrollTop = 0; history.replaceState(null, "", "#stats"); }
+let statsOpener = null;
+function openStats() { const d = $("stats"); if (!d.open) { statsOpener = document.activeElement; d.showModal(); } $("scontent").scrollTop = 0; history.replaceState(null, "", "#stats"); }
 function showFromStats(what) {                       // a Show button: colouring + filter (+ view) for that row
   const [kind, value] = [what.split(":")[0], what.split(":").slice(1).join(":")];
   $("q").value = ""; $("fenv").value = ""; $("fsig").value = ""; $("fregion").value = ""; $("fmore").value = "";
@@ -2228,7 +2256,16 @@ function initStats() {
       if (t) { select(t.i); revealRow(t.i); } return; }
     const a = e.target.closest('.stoc a'); if (a) { e.preventDefault(); document.getElementById(a.getAttribute("href").slice(1)).scrollIntoView({ block: "start" }); }
   });
-  d.addEventListener("close", syncHash);
+  d.addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const tr = e.target.closest("tr[data-site]");
+    if (!tr) return;
+    e.preventDefault();
+    const [label, particle] = tr.dataset.site.split("|"), t = sites.find(x => x.label === label && (!particle || x.particle === particle));
+    d.close(); syncHash(); $("q").value = ""; $("fmore").value = ""; $("fregion").value = ""; $("fenv").value = ""; $("fsig").value = ""; renderTable();
+    if (t) { select(t.i); revealRow(t.i); }
+  });
+  d.addEventListener("close", () => { syncHash(); const o = statsOpener; statsOpener = null; if (o?.isConnected && o.getClientRects?.().length) o.focus(); });
 }
 
 // ---- help: topics, entries, context links, search, changelog -----------------
@@ -2307,8 +2344,10 @@ function renderViewsDlg() {
     `<button type="button" data-vload="${esc(v.name)}">Load</button><button type="button" data-vdel="${esc(v.name)}">Delete</button></div>`).join("")
     : '<div class="dim">No saved views yet.</div>';
 }
+let viewsOpener = null;
 function openViewsDlg() {
   const dlg = $("viewsdlg"); if (!dlg) return;
+  if (!dlg.open) viewsOpener = document.activeElement;
   renderViewsDlg();
   if (!dlg.open) dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
   $("viewName")?.focus();
@@ -2322,6 +2361,7 @@ function helpNav(active) {
       (on ? [...sec.querySelectorAll("article[data-entry]")].map(a => `<a href="#help/${t}/${a.dataset.entry}" data-help="${t}/${a.dataset.entry}">${esc(a.querySelector("h3").textContent)}</a>`).join("") : "");
   }).join("");
 }
+let helpOpener = null;
 function openHelp(target = "") {
   let [topic, entry] = String(target).split("/");
   if (!topics().some(s => s.dataset.topic === topic)) { topic = store.get(HELP_TOPIC_KEY); entry = null; }
@@ -2331,7 +2371,7 @@ function openHelp(target = "") {
   helpNav(topic); store.set(HELP_TOPIC_KEY, topic);
   loadChangelog();
   if (topic === "changelog") { store.set(SEEN_KEY, VERSION); $("vernew").hidden = true; }
-  if (!help.open) help.showModal();
+  if (!help.open) { helpOpener = document.activeElement; help.showModal(); }
   const art = entry && document.getElementById(entryId(topic, entry));
   if (art) { art.scrollIntoView({ block: "start" }); art.classList.remove("flash"); void art.offsetWidth; art.classList.add("flash"); }
   else $("hcontent").scrollTop = 0;
@@ -2419,7 +2459,7 @@ function initHelp() {
   $("hnav").addEventListener("click", e => { const b = e.target.closest("button[data-topic]"); if (b) openHelp(b.dataset.topic); });
   $("hclose").addEventListener("click", () => { help.close(); syncHash(); });
   help.addEventListener("click", e => { if (e.target === help) { help.close(); syncHash(); } });       // click on the backdrop
-  help.addEventListener("close", syncHash);
+  help.addEventListener("close", () => { syncHash(); const o = helpOpener; helpOpener = null; if (o?.isConnected && o.getClientRects?.().length) o.focus(); });
   $("hsearch").addEventListener("input", e => helpSearch(e.target.value));
   document.addEventListener("keydown", e => {
     if (e.key === "?" && !help.open && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); openHelp(); }
@@ -2627,6 +2667,7 @@ function placeCatalogue(p) {
 // The atoms of the model on the stage, read off Mol*: coordinates, residue, lysine side chains, pLDDT (the
 // B factor of an AlphaFold model), the NZ of every lysine and the CA of every residue.
 function modelAtoms(entryId) {
+  if (!viewer) return null;
   const S = structLib(), SP = S.StructureProperties;
   const sts = viewer.plugin.managers.structure.hierarchy.current.structures.filter(st => st.cell.obj && st.cell.obj.data);
   const st = sts.find(x => String(x.cell.obj.data.model.entryId || "").toUpperCase() === entryId.toUpperCase()) || sts.find(x => !/1WM3/i.test(String(x.cell.obj.data.model.entryId || "")));
@@ -3048,15 +3089,17 @@ async function main() {
   $("viewsbtn")?.addEventListener("click", openViewsDlg);
   $("viewsClose")?.addEventListener("click", () => $("viewsdlg")?.close());
   $("viewsdlg")?.addEventListener("click", e => { if (e.target === $("viewsdlg")) $("viewsdlg").close(); });
+  $("viewsdlg")?.addEventListener("close", () => { const o = viewsOpener; viewsOpener = null; if (o?.isConnected && o.getClientRects?.().length) o.focus(); });
   $("viewsForm")?.addEventListener("submit", e => {
     e.preventDefault();
     const item = saveView($("viewName")?.value);
     if (!item) { $("viewErr").textContent = "Enter a view name."; $("viewErr").hidden = false; return; }
     $("viewErr").hidden = true; $("viewName").value = "";
+    announce(`Saved view ${item.name}.`);
   });
   $("viewList")?.addEventListener("click", e => {
     const ld = e.target.closest("[data-vload]");
-    if (ld) { $("viewsdlg")?.close(); loadView(ld.dataset.vload); return; }
+    if (ld) { $("viewsdlg")?.close(); loadView(ld.dataset.vload); announce(`Loaded view ${ld.dataset.vload}.`); return; }
     const dl = e.target.closest("[data-vdel]");
     if (dl) deleteView(dl.dataset.vdel);
   });
@@ -3145,12 +3188,24 @@ async function main() {
   $("protform").hidden = !(CAT && SAMPLER_FILE);
   $("structure").innerHTML = Object.entries(STRUCT_GROUPS).map(([g, label]) => `<optgroup label="${esc(label)}">` +
     structures.filter(x => x.group === g).map(x => `<option value="${x.id}">${esc(x.short)} (${x.id})</option>`).join("") + `</optgroup>`).join("");
-  viewer = await molstar.Viewer.create("viewer", {
-    layoutIsExpanded: false, layoutShowControls: false, layoutShowRemoteState: false, layoutShowSequence: false,
-    layoutShowLog: false, layoutShowLeftPanel: false, viewportShowExpand: false, viewportShowSelectionMode: false,
-    viewportShowAnimation: false, viewportShowControls: true, collapseLeftPanel: true, collapseRightPanel: true,
-  });
+  viewer = null;
+  if (typeof molstar !== "undefined" && molstar?.Viewer?.create) {
+    try {
+      viewer = await molstar.Viewer.create("viewer", {
+        layoutIsExpanded: false, layoutShowControls: false, layoutShowRemoteState: false, layoutShowSequence: false,
+        layoutShowLog: false, layoutShowLeftPanel: false, viewportShowExpand: false, viewportShowSelectionMode: false,
+        viewportShowAnimation: false, viewportShowControls: true, collapseLeftPanel: true, collapseRightPanel: true,
+      });
+    } catch { viewer = null; }
+  }
   applyTheme(true);
+  if (!viewer) {
+    $("busy").hidden = true;
+    $("viewer").innerHTML = `<div class="viewer-offline"><h2>3D structure viewer unavailable</h2><p>The 3D renderer (<code>cdn.jsdelivr.net</code>) could not be loaded (offline or blocked by a network filter). The site table, filters, site details, statistics, user-table upload, and CSV export remain available.</p></div>`;
+    if ($("pngbtn")) { $("pngbtn").disabled = true; $("pngbtn").title = "PNG snapshot requires the 3D viewer"; }
+    if ($("focusctl")) $("focusctl").classList.add("off");
+    announce("3D viewer unavailable; site table and filters remain active.");
+  }
   window.__rsv = { viewer, get meta() { return meta; }, get sites() { return sites; }, get user() { return user; }, get stats() { return stats; }, openStats, showFromStats,
                    get structures() { return structures; }, get structure() { return sid; }, setStructure: (id, opts) => loadStructure(id, opts),
                    setPartners: on => { showPartners = on; $("partners").checked = on; return applyScene(); },
@@ -3165,7 +3220,7 @@ async function main() {
   initStats();
   $("csvbtn").addEventListener("click", exportVisibleCsv);
   $("pngbtn").addEventListener("click", exportSnapshotPng);
-  await initInteraction();
+  if (viewer) await initInteraction();
   const st = readUrlState(), deep = location.hash;     // the address is rewritten once the page is set up
   const onData = () => { if (deep.startsWith("#help")) openHelp(deep.slice(6)); else if (deep === "#stats") openStats(); };
   if (st.p && CAT && SAMPLER_FILE) await loadProtein(st.p, { state: st, onData });
@@ -3176,16 +3231,30 @@ async function main() {
   $("sumomodes").addEventListener("click", e => { const b = e.target.closest("button[data-sumos]"); if (!b) return; sumos = b.dataset.sumos; renderControls(); syncUrl(); applyScene(true); });
   $("sumothrin").addEventListener("input", e => { sumoThr = +e.target.value / 100; $("sumothrv").textContent = e.target.value; const sm = strongMeasure(); if (sm) $("sumothrscale").textContent = `of the ${sm.same ? "" : sm.label + " "}scale${/fold change/.test(sm.label) ? ` (log2 FC ≥ ${sm.cut.toFixed(1)}, significant sites)` : ` (Z ≥ ${sm.cut.toFixed(2)})`}`; });
   $("sumothrin").addEventListener("change", () => { renderControls(); syncUrl(); applyScene(true); });
-  $("legend").addEventListener("click", e => {          // a legend entry is a switch
-    const el = e.target.closest("[data-key]"); if (!el) return;
-    const k = el.dataset.key; if (hidden.has(k)) hidden.delete(k); else hidden.add(k);
+  const toggleLegendKey = el => {
+    const k = el.dataset.key; if (!k) return;
+    if (hidden.has(k)) hidden.delete(k); else hidden.add(k);
     applyScene(true); syncUrl();
+  };
+  $("legend").addEventListener("click", e => {          // a legend entry is a switch
+    const el = e.target.closest("[data-key]"); if (el) toggleLegendKey(el);
   });
-  for (const ev of ["pointerup", "wheel", "touchend", "keyup"]) $("viewer").addEventListener(ev, () => syncSoon(600), { passive: true });
-  try { viewer.plugin.canvas3d.camera.stateChanged.subscribe(() => { syncSoon(600); unclip(); }); } catch (e) {}
+  $("legend").addEventListener("keydown", e => {
+    const el = e.target.closest("[data-key]"); if (!el) return;
+    if (e.key === "Enter") { e.preventDefault(); toggleLegendKey(el); }
+    else if (e.key === " ") e.preventDefault();
+  });
+  $("legend").addEventListener("keyup", e => {
+    const el = e.target.closest("[data-key]");
+    if (el && e.key === " ") toggleLegendKey(el);
+  });
+  if (viewer) {
+    for (const ev of ["pointerup", "wheel", "touchend", "keyup"]) $("viewer").addEventListener(ev, () => syncSoon(600), { passive: true });
+    try { viewer.plugin.canvas3d.camera.stateChanged.subscribe(() => { syncSoon(600); unclip(); }); } catch (e) {}
+  }
   $("linkbtn").addEventListener("click", async () => {
     syncUrl();
-    const b = $("linkbtn"), say = t => { b.textContent = t; setTimeout(() => { b.textContent = "Copy link"; }, 1600); };
+    const b = $("linkbtn"), say = t => { b.textContent = t; announce(t); setTimeout(() => { b.textContent = "Copy link"; }, 1600); };
     try { await navigator.clipboard.writeText(location.href); say("Link copied"); }
     catch (e) { window.prompt("Copy this link:", location.href); }
   });
@@ -3202,11 +3271,24 @@ async function main() {
   $("pmodes").addEventListener("change", e => { protMode = e.target.value; renderTable(); applyScene(); });
   $("views").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(meta.views.find(v => v.id === b.dataset.id)); });
   for (const id of ["q", "fregion", "fenv", "fmore", "fsig"]) $(id).addEventListener("input", renderTable);
+  const toggleSort = th => { sort = { k: th.dataset.k, dir: sort.k === th.dataset.k ? -sort.dir : (th.classList.contains("num") ? -1 : 1) }; renderTable(); };
   document.querySelector("thead").addEventListener("click", e => {
-    const th = e.target.closest("th"); if (!th) return;
-    sort = { k: th.dataset.k, dir: sort.k === th.dataset.k ? -sort.dir : (th.classList.contains("num") ? -1 : 1) }; renderTable();
+    const th = e.target.closest("th[data-k]"); if (th) toggleSort(th);
+  });
+  document.querySelector("thead").addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && !e.target.closest("a")) {
+      const th = e.target.closest("th[data-k]");
+      if (th) { e.preventDefault(); toggleSort(th); }
+    }
   });
   $("rows").addEventListener("click", e => { const sb = e.target.closest(".starbtn"); if (sb) { e.stopPropagation(); toggleStar(sb.dataset.star); return; } const tr = e.target.closest("tr"); if (tr) select(+tr.dataset.i); });
+  $("rows").addEventListener("keydown", e => {
+    if (e.target.closest(".starbtn")) return;
+    const tr = e.target.closest("tr[data-i]"); if (!tr) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(+tr.dataset.i); }
+    else if (e.key === "ArrowDown" && tr.nextElementSibling) { e.preventDefault(); tr.nextElementSibling.focus(); }
+    else if (e.key === "ArrowUp" && tr.previousElementSibling) { e.preventDefault(); tr.previousElementSibling.focus(); }
+  });
   $("detail").addEventListener("click", e => { const sb = e.target.closest(".starbtn"); if (sb) { toggleStar(sb.dataset.star); return; } if (e.target.id === "sumobtn") toggleSumo(); if (e.target.id === "freebtn") showFree(freeOf === sites[selected].protein ? null : sites[selected].protein); });
   $("freebar").addEventListener("click", e => { if (e.target.id === "backbtn") { if (browserFit()) loadStructure(lastSid || refId(), { site: selected != null ? sites[selected] : null }); else showFree(null); } });
   $("freebar").addEventListener("change", e => { if (e.target.id === "plddt") { plddtOn = e.target.checked; syncUrl(); applyScene(true); } });
