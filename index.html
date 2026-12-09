@@ -935,6 +935,7 @@ onmessage = e => {
 };
 </script>
 <script>
+"use strict";
 const VERSION = "0.16.0";
 const RSV_THEME_KEY = "rsv_theme";
 const DARK_MQ = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
@@ -2323,8 +2324,8 @@ function helpNav(active) {
 }
 function openHelp(target = "") {
   let [topic, entry] = String(target).split("/");
-  if (!help.querySelector(`section[data-topic="${topic}"]`)) { topic = store.get(HELP_TOPIC_KEY); entry = null; }
-  if (!help.querySelector(`section[data-topic="${topic}"]`)) topic = "start";
+  if (!topics().some(s => s.dataset.topic === topic)) { topic = store.get(HELP_TOPIC_KEY); entry = null; }
+  if (!topics().some(s => s.dataset.topic === topic)) topic = "start";
   $("hsearch").value = ""; $("hresults").hidden = true;
   for (const sec of topics()) sec.hidden = sec.dataset.topic !== topic;
   helpNav(topic); store.set(HELP_TOPIC_KEY, topic);
@@ -3229,7 +3230,9 @@ function downloadExample() {
       const prot = meta.chains.filter(c => c.role === "rp" && c.gene).slice(0, 6), s0 = sites.find(x => x.label_seq != null);
       const csv = "gene,protein,position,my_value,my_group\n" + prot.map((c, i) => `${c.gene},${c.protein},,${i + 1},${i % 2 ? "B" : "A"}`).join("\n") +
                   `\n${s0.gene},${s0.protein},${s0.position},3.5,A\n`;
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "ribosome_sumo_viewer_example.csv"; a.click();
+      const a = document.createElement("a"), u = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.href = u; a.download = "ribosome_sumo_viewer_example.csv"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
     }
   }
 }
